@@ -1,18 +1,19 @@
 import AppKit
 import UniformTypeIdentifiers
 
-struct ActionProgress: Sendable {
+struct ActionProgress: Sendable, Codable {
     var fraction: Double?
     var message: String
     var estimatedRemaining: TimeInterval? = nil
     typealias Reporter = AsyncStream<ActionProgress>.Continuation
 }
-struct ActionResult: Sendable {
+struct ActionResult: Sendable, Codable {
     var outputs: [URL] = []
     var beforeBytes: Int64 = 0
     var afterBytes: Int64 = 0
     var message: String = "done."
     var hasSizeComparison = true
+    var unchangedURL: URL? = nil
     var comparison: SizeComparison? { outputs.isEmpty || !hasSizeComparison ? nil : SizeComparison(before: beforeBytes, after: afterBytes) }
 }
 protocol Action: Identifiable, Sendable where ID == String {
@@ -23,22 +24,28 @@ protocol Action: Identifiable, Sendable where ID == String {
     func run(item: ShelfItem, progress: ActionProgress.Reporter) async throws -> ActionResult
 }
 
-enum NativeOperation: Sendable {
+enum NativeOperation: Sendable, Codable {
+    case recognitionPreview(ScanMode)
+    case scanPDF([URL], searchable: Bool)
     case convert(ImageFormat), compressImage(QualityPreset), resize(ResizeSpec), stripMetadata
     case compressPDF(QualityPreset), mergePDFs([ShelfItem]), splitPDF, extractText
+    case compressFile(QualityPreset, allowConversion: Bool = false)
     case zip, copyPath, reveal
     case media(MediaOperation)
     case recognizeText, detectBarcodes
 }
 
-struct NativeFileAction: Action {
+struct NativeFileAction: Action, Codable {
     let operation: NativeOperation
     var id: String {
         switch operation {
+        case .recognitionPreview: return "recognition-preview"
+        case .scanPDF: return "scan-pdf"
         case .recognizeText: return "ocr"
         case .detectBarcodes: return "detect-barcodes"
         case .media(let operation): return operation.id
         case .convert(let format): return "convert-\(format.rawValue)"
+        case .compressFile: return "compress-file"
         case .compressImage: return "compress-image"
         case .resize: return "resize"
         case .stripMetadata: return "strip-metadata"
@@ -51,14 +58,26 @@ struct NativeFileAction: Action {
         case .reveal: return "reveal"
         }
     }
+    var isReferenceOnly: Bool {
+        switch operation { case .copyPath, .reveal: return true; default: return false }
+    }
+    var isCompression: Bool {
+        switch operation {
+        case .compressImage, .compressPDF, .compressFile, .zip: return true
+        case .media(.fit), .media(.compress), .media(.compressAudio), .media(.preset(.smallest, _)), .media(.preset(.highQuality, _)), .media(.preset(.whatsapp, _)), .media(.preset(.email, _)): return true
+        default: return false
+        }
+    }
     var isMedia: Bool { if case .media = operation { return true }; return false }
     var title: String {
         switch operation {
+        case .recognitionPreview: return String(localized: "read text")
+        case .scanPDF: return String(localized: "Create PDF")
         case .recognizeText: return String(localized: "read text")
         case .detectBarcodes: return String(localized: "QR / barcode")
         case .media(let operation): return operation.title
         case .convert: return "convert"
-        case .compressImage, .compressPDF: return "compress"
+        case .compressImage, .compressPDF, .compressFile: return "compress"
         case .resize: return "resize"
         case .stripMetadata: return String(localized: "strip metadata")
         case .mergePDFs: return String(localized: "merge PDFs")
@@ -71,11 +90,13 @@ struct NativeFileAction: Action {
     }
     var icon: String {
         switch operation {
+        case .recognitionPreview: return "text.viewfinder"
+        case .scanPDF: return "doc.richtext"
         case .recognizeText: return "text.viewfinder"
         case .detectBarcodes: return "qrcode.viewfinder"
         case .media(let operation): return operation.icon
         case .convert: return "arrow.triangle.2.circlepath"
-        case .compressImage, .compressPDF: return "arrow.down.right.and.arrow.up.left"
+        case .compressImage, .compressPDF, .compressFile: return "arrow.down.right.and.arrow.up.left"
         case .resize: return "arrow.up.left.and.arrow.down.right"
         case .stripMetadata: return "eye.slash"
         case .mergePDFs: return "rectangle.stack.badge.plus"
@@ -88,12 +109,16 @@ struct NativeFileAction: Action {
     }
     func isSupported(for item: ShelfItem) -> Bool {
         switch operation {
+        case .recognitionPreview: return item.isImage || item.kind == .pdf
+        case .scanPDF: return item.isImage
         case .recognizeText, .detectBarcodes: return item.isImage || item.kind == .pdf
         case .media(let operation):
             switch operation {
+            case .fit: return item.kind == .video || item.kind == .audio
             case .preset, .mute, .extract: return item.kind == .video
             case .convert(let format): return item.kind == .video || (item.kind == .audio && format.isAudio)
             case .compressAudio: return item.kind == .audio
+            case .compress: return item.kind == .audio || item.kind == .video
             case .trim: return item.kind == .video || item.kind == .audio
             }
         case .convert(let format): return item.isImage && ImageFormat.supported.contains(format)
@@ -104,7 +129,7 @@ struct NativeFileAction: Action {
         }
     }
     func run(item: ShelfItem, progress: ActionProgress.Reporter) async throws -> ActionResult {
-        try await NativeActionWorker.shared.execute(self, item: item, progress: progress)
+        try await ActionExecution.run(self, item: item, progress: progress)
     }
 }
 
@@ -127,6 +152,7 @@ enum ActionCatalog {
             operations += [.media(.compressAudio), .media(.trim(nil))]
         }
         if item.isImage || item.kind == .pdf { operations += [.recognizeText, .detectBarcodes] }
+        if !item.isImage && item.kind != .pdf { operations.insert(.compressFile(.balanced), at: 0) }
         operations += [.zip, .copyPath, .reveal]
         return operations.map(NativeFileAction.init)
     }

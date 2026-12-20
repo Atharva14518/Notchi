@@ -68,7 +68,7 @@ final class SmartActionsTests: XCTestCase {
         let original = try Data(contentsOf: source)
         var sizes: [Int64] = []
         for preset in QualityPreset.allCases {
-            let (result, _) = try await run(.compressImage(preset), item: ShelfItem(url: source))
+            let (result, _) = try await run(.compressFile(preset, allowConversion: true), item: ShelfItem(url: source))
             defer { clean(result) }
             sizes.append(result.afterBytes)
             XCTAssertLessThan(result.afterBytes, Int64(original.count))
@@ -212,6 +212,7 @@ final class SmartActionsTests: XCTestCase {
         let (merged, _) = try await run(.mergePDFs([a, b]), item: a)
         defer { clean(merged) }
         XCTAssertEqual(PDFDocument(url: try XCTUnwrap(merged.outputs.first))?.pageCount, 3)
+        XCTAssertTrue(PDFDocument(url: try XCTUnwrap(merged.outputs.first))?.string?.contains("Hello page 2") == true)
         let (split, _) = try await run(.splitPDF, item: a)
         defer { clean(split) }
         XCTAssertEqual(split.outputs.count, 2)
@@ -221,9 +222,10 @@ final class SmartActionsTests: XCTestCase {
         XCTAssertTrue(try String(contentsOf: XCTUnwrap(text.outputs.first), encoding: .utf8).contains("Hello page 1"))
         let (compressed, _) = try await run(.compressPDF(.tiny), item: a)
         defer { clean(compressed) }
-        let document = try XCTUnwrap(PDFDocument(url: XCTUnwrap(compressed.outputs.first)))
+        let document = try XCTUnwrap(PDFDocument(url: XCTUnwrap(compressed.outputs.first ?? compressed.unchangedURL)))
         XCTAssertEqual(document.pageCount, 2)
-        XCTAssertTrue((document.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        XCTAssertTrue((document.string ?? "").contains("Hello page 1"))
+        XCTAssertLessThanOrEqual(compressed.afterBytes, compressed.beforeBytes)
     }
 
     func testPDFCompressionKeepsRotatedPageDimensionsAndOriginal() async throws {
@@ -235,11 +237,11 @@ final class SmartActionsTests: XCTestCase {
         let original = try Data(contentsOf: source)
         let (result, _) = try await run(.compressPDF(.balanced), item: ShelfItem(url: source))
         defer { clean(result) }
-        let output = try XCTUnwrap(PDFDocument(url: XCTUnwrap(result.outputs.first)))
+        let output = try XCTUnwrap(PDFDocument(url: XCTUnwrap(result.outputs.first ?? result.unchangedURL)))
         let page = try XCTUnwrap(output.page(at: 0))
-        XCTAssertEqual(page.bounds(for: .mediaBox).width, 300, accuracy: 0.1)
-        XCTAssertEqual(page.bounds(for: .mediaBox).height, 200, accuracy: 0.1)
-        XCTAssertEqual(page.rotation, 0)
+        XCTAssertEqual(page.bounds(for: .mediaBox).width, document.page(at: 0)!.bounds(for: .mediaBox).width, accuracy: 0.1)
+        XCTAssertEqual(page.bounds(for: .mediaBox).height, document.page(at: 0)!.bounds(for: .mediaBox).height, accuracy: 0.1)
+        XCTAssertEqual(page.rotation, 90)
         XCTAssertEqual(try Data(contentsOf: source), original)
     }
 
@@ -256,6 +258,6 @@ final class SmartActionsTests: XCTestCase {
         XCTAssertTrue(imageActions.allSatisfy { $0.isSupported(for: image) })
         XCTAssertFalse(ActionCatalog.actions(for: pdfA, selected: [pdfA]).contains { $0.id == "merge-pdf" })
         XCTAssertTrue(ActionCatalog.actions(for: pdfA, selected: [pdfA, pdfB]).contains { $0.id == "merge-pdf" })
-        XCTAssertEqual(Set(ActionCatalog.actions(for: other, selected: []).map(\.id)), ["zip", "copy-path", "reveal"])
+        XCTAssertEqual(Set(ActionCatalog.actions(for: other, selected: []).map(\.id)), ["compress-file", "zip", "copy-path", "reveal"])
     }
 }

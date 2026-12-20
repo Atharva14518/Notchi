@@ -12,6 +12,14 @@ struct ScanWorkspaceView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let prompt = scanner.heavyPrompt {
+                HStack {
+                    Text(prompt.estimate).font(Typography.caption)
+                    Spacer()
+                    Button(String(localized: "Cancel")) { scanner.cancel() }.buttonStyle(NotchiButtonStyle(.secondary))
+                    Button(String(localized: "Start")) { scanner.startHeavy() }.buttonStyle(NotchiButtonStyle(.primary))
+                }
+            }
             HStack {
                 Text(scanner.stage == .recognition ? (scanner.mode == .text ? String(localized: "Read text") : String(localized: "QR & barcodes")) : "Scan").font(Typography.heading)
                 Spacer()
@@ -32,13 +40,16 @@ struct ScanWorkspaceView: View {
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
+            if let block = scanner.preflightBlock {
+                HStack { if let detail = block.detail { Text(detail).font(Typography.caption) }; Spacer(); ShowLimitsLink() }
+            }
             if let error = scanner.error {
                 NotchiState(title: error, error: true, actionTitle: String(localized: "Sources")) { scanner.sources() }
             }
             HStack(spacing: 7) {
                 if scanner.isBusy { ProgressRing(progress: scanner.progress ?? 0.18, isComplete: false, isIndeterminate: scanner.progress == nil, size: 18) }
                 if scanner.isBusy {
-                    BlobMascot(gaze: .zero, isActive: true, isTargeted: false, isWorking: true, isReading: scanner.reading)
+                    BlobMascot(gaze: .zero, isActive: true, isTargeted: false, isWorking: !scanner.isWaiting, isReading: scanner.reading && !scanner.isWaiting, isSleepy: scanner.isWaiting)
                         .scaleEffect(0.35).frame(width: 28, height: 25)
                     NotchiAttention(message: scanner.status)
                 }

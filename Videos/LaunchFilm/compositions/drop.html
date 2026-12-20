@@ -1,0 +1,22 @@
+<template><style>@font-face{font-family:Notchi;src:url('assets/fonts/Poppins-Regular.ttf');font-weight:400}
+@font-face{font-family:Notchi;src:url('assets/fonts/Poppins-Medium.ttf');font-weight:500}
+@font-face{font-family:Notchi;src:url('assets/fonts/Poppins-SemiBold.ttf');font-weight:600}
+@font-face{font-family:Notchi;src:url('assets/fonts/Poppins-Black.ttf');font-weight:900}
+*{box-sizing:border-box}#root{position:absolute;inset:0;background:#0B0B0F;color:#F4F2E9;font-family:Notchi;overflow:hidden}
+h1,p{margin:0}em{font-style:normal;color:#D4FF8C}
+.label{font-size:28px;font-weight:500;letter-spacing:3px;line-height:1.4}
+.mask{overflow:hidden}.word{display:block}
+.hero{position:absolute;left:932px;top:126px;width:800px;height:810px;overflow:hidden;border-radius:30px;background:#0B0B0F;box-shadow:0 24px 70px #00000026;transform-origin:50% 50%}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 55%}
+.copy{position:absolute;left:192px;top:226px;width:700px}
+.headline .mask{padding-bottom:16px;margin-bottom:-16px}
+.headline{font-size:122px;font-weight:900;line-height:1.04;letter-spacing:-6px;margin-top:30px}
+.small-word{font-size:56px;font-weight:500;letter-spacing:-2px;line-height:1.2}
+.route{display:flex;align-items:center;gap:18px;margin-top:42px;font-size:40px;font-weight:600;letter-spacing:-1px}
+.format{border:2px solid currentColor;border-radius:16px;padding:12px 21px;line-height:1.2}
+.brand-token{position:absolute;left:192px;top:758px;width:132px;height:132px;transform-origin:50% 100%}
+.footer-note{position:absolute;left:192px;top:968px;font-size:20px;letter-spacing:2px}
+#root{background:#F4F2E9;color:#0B0B0F}.hero{left:800px;top:-54px;width:1120px;height:1134px;border-radius:30px}.copy{width:550px}.headline{font-size:96px;letter-spacing:-4px}.weight{top:450px;width:550px}.weight-row{font-size:140px;letter-spacing:-7px}.unit{font-size:40px}.saved{top:700px;font-size:32px}.size-proof{top:798px}.weight-row{font-variant-numeric:tabular-nums}</style>
+<div id="root" data-composition-id="drop" data-width="1920" data-height="1080"><div class="copy"><div class="label">02 / DROP</div><h1 class="headline"><div class="mask"><span id="drop-word-0" class="word ">Drop</span></div><div class="mask"><span id="drop-word-1" class="word ">anything.</span></div></h1></div><div id="drop-hero" class="hero" data-layout-allow-overflow><video id="drop-video" class="clip" data-start="0" data-duration="3.030100000000001" data-track-index="0" src="assets/prepared/drop.mp4" muted playsinline></video></div><img id="drop-mascot" class="brand-token" src="assets/notchi-icon.svg" alt="Notchi logo"></div>
+<script>window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});tl.fromTo('.label',{opacity:0,x:-20},{opacity:.65,x:0,duration:.28,ease:'power3.out'},0);tl.fromTo('#drop-word-0',{yPercent:112},{yPercent:0,duration:.52,stagger:0,ease:'power4.out'},0.03);tl.fromTo('#drop-word-1',{yPercent:112},{yPercent:0,duration:.52,stagger:0,ease:'power4.out'},0.15);tl.fromTo('#drop-video',{scale:1,x:0,y:0},{scale:1.04,duration:3.030100000000001,ease:'sine.inOut'},0);tl.to('#drop-video',{x:2.24,y:5.76,duration:1.0,ease:'sine.inOut'},0);tl.to('#drop-video',{x:6.08,y:-1.6000000000000014,duration:1.2999999999999998,ease:'sine.inOut'},1.0);tl.to('#drop-video',{x:6.08,y:-1.6000000000000014,duration:0.73,ease:'sine.inOut'},2.3);tl.fromTo('#drop-mascot',{scale:.76,rotation:-7,opacity:0},{scale:1,rotation:0,opacity:1,duration:.62,ease:'back.out(1.4)'},0.18);tl.to('#drop-mascot',{y:-24,rotation:5,duration:.34,ease:'power2.out'},1.3);tl.to('#drop-mascot',{y:0,rotation:0,duration:.5,ease:'bounce.out'},1.64);tl.to('#drop-hero',{scaleX:.985,scaleY:1.015,duration:.12,ease:'power2.in'},2.910100000000001);
+window.__timelines['drop']=tl;</script></template>

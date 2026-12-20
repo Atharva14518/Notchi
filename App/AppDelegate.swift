@@ -15,6 +15,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        // Launch Services enforces LSMinimumSystemVersion before this code on
+        // old systems. This also covers direct executable launches if loadable.
+        guard ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 14, minorVersion: 0, patchVersion: 0)) else {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Requires macOS 14 or later")
+            alert.informativeText = String(localized: "Update macOS to give Notchi a home.")
+            alert.addButton(withTitle: String(localized: "OK")); alert.runModal()
+            NSApp.terminate(nil); return
+        }
+        Diagnostics.shared.record(.launched)
+        DispatchQueue.global(qos: .utility).async { JobWorkspace.cleanAbandoned() }
+        Diagnostics.shared.configureCrashReporting()
+        UpdateManager.shared.start()
         // Debug and Release live at different paths, so Launch Services alone
         // does not cover every launch (notably direct launches from Xcode).
         if let identifier = Bundle.main.bundleIdentifier {
@@ -75,11 +88,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.messageText = String(localized: "A file operation is still running")
         alert.informativeText = String(localized: "Finish or cancel first.")
         alert.addButton(withTitle: String(localized: "Keep Working"))
-        alert.runModal()
+        alert.addButton(withTitle: String(localized: "Cancel and Quit"))
+        if alert.runModal() == .alertSecondButtonReturn { actions.cancelAll(); return .terminateNow }
         return .terminateCancel
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        actions.cancelAll()
+        Diagnostics.shared.record(.terminated)
         DistributedNotificationCenter.default().removeObserver(self)
         NotificationCenter.default.removeObserver(self)
         bootstrapHover.stop()
@@ -110,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     @objc func showLinks() { ensurePanel(); panelController?.showLinks() }
-    @objc func showShelf() { ensurePanel(); panelController?.showShelf() }
+    @objc func showShelf() { ensurePanel(); panelController?.showShelf(); onboarding?.show() }
     @objc func replayOnboarding() { ensurePanel(); onboarding?.show(force: true) }
     @objc func showPermissionHelp() { ensurePanel(); onboarding?.show(force: true, initialStep: .permissions) }
 }

@@ -32,3 +32,13 @@ Backend/supabase/signing_keys.json
 .codex/
 .aws/
 .ssh/
+# Local release keys, build tools, and generated distributables.
+.release-secrets/
+.release-tools/
+dist/
+Release/local.conf
+*.trace
+
+Packages/*/*.xcframework/
+__pycache__/
+*.pyc

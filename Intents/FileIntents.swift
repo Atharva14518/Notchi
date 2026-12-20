@@ -116,7 +116,7 @@ struct OpenScanIntent: AppIntent {
 }
 
 private func outputFile(_ result: ActionResult) throws -> IntentFile {
-    guard let url = result.outputs.first else { throw ActionError.failed(String(localized: "No output file was created.")) }
+    guard let url = result.outputs.first ?? result.unchangedURL else { throw ActionError.failed(String(localized: "No output file was created.")) }
     var output = IntentFile(fileURL: url, filename: url.lastPathComponent, type: UTType(filenameExtension: url.pathExtension))
     // The result also has a shelf bookmark and may be read asynchronously by
     // later Shortcuts actions. Never ask App Intents to delete it on completion.

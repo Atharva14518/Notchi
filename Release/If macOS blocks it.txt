@@ -1,0 +1,22 @@
+Install Notchi
+
+Requires macOS 14 or later. Supports Apple Silicon and Intel.
+Drag Notchi to Applications. Eject this disk image, then open /Applications/Notchi.app.
+
+If macOS blocks it:
+1. Try opening Notchi once, then dismiss the warning.
+2. Open System Settings > Privacy & Security.
+3. Scroll to Security and click Open Anyway beside Notchi.
+4. Confirm Open and authenticate if asked. Try again from Applications.
+
+Only if you trust the download, Terminal alternative:
+xattr -dr com.apple.quarantine /Applications/Notchi.app
+
+This release is self-signed, not notarized by Apple. A self-signature verifies
+continuity, not Apple's review. Organization policies may disallow opening it.
+
+Accessibility is separate:
+System Settings > Privacy & Security > Accessibility > + > /Applications/Notchi.app.
+Enable its switch, then return to Notchi. It checks automatically.
+WhatsApp automation needs Accessibility; the shelf and mouse-only hover still work without it.
+The app cannot detect a Gatekeeper block before macOS allows it to launch.

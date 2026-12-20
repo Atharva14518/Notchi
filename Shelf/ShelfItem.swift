@@ -1,7 +1,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
-struct ShelfItem: Identifiable, Sendable {
+struct ShelfItem: Identifiable, Sendable, Codable {
     enum Kind: String, Codable, Sendable { case image, video, audio, pdf, doc, other }
     let id: UUID
     let url: URL
@@ -10,10 +10,12 @@ struct ShelfItem: Identifiable, Sendable {
     let kind: Kind
     let addedAt: Date
     let isDirectory: Bool
+    let isCompressed: Bool
     var isNew: Bool
     var originalSize: Int64?
 
     init(url: URL, id: UUID = UUID(), addedAt: Date = Date(), isNew: Bool = false, originalSize: Int64? = nil) {
+        self.isCompressed = CompressionPolicy.marker(url) != nil
         self.id = id
         self.url = url.standardizedFileURL
         self.addedAt = addedAt
@@ -29,6 +31,16 @@ struct ShelfItem: Identifiable, Sendable {
         else if type.conforms(to: .pdf) { kind = .pdf }
         else if type.conforms(to: .text) || type.conforms(to: .content) && !isDirectory { kind = .doc }
         else { kind = .other }
+    }
+    private enum CodingKeys: String, CodingKey { case url, id, addedAt, isNew, originalSize }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(url: try c.decode(URL.self, forKey: .url), id: try c.decode(UUID.self, forKey: .id), addedAt: try c.decode(Date.self, forKey: .addedAt), isNew: try c.decode(Bool.self, forKey: .isNew), originalSize: try c.decodeIfPresent(Int64.self, forKey: .originalSize))
+    }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(url, forKey: .url); try c.encode(id, forKey: .id); try c.encode(addedAt, forKey: .addedAt)
+        try c.encode(isNew, forKey: .isNew); try c.encodeIfPresent(originalSize, forKey: .originalSize)
     }
     var name: String { url.lastPathComponent }
     var isImage: Bool { kind == .image }

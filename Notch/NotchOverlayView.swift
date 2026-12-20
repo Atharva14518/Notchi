@@ -23,13 +23,17 @@ struct NotchOverlayView: View {
                 .opacity(store.isDropTargeted ? 1 : 0)
                 .animation(store.isDropTargeted && !reduceMotion ? Animations.glow : nil, value: glowPulse)
                 .allowsHitTesting(false)
-            expandedContent
+            // Unmount thumbnails, previews, blinking and marching dashes at rest.
+            // Keep content during collapse so interrupted transitions stay smooth.
+            if presentation.phase != .collapsed {
+                expandedContent
                 .frame(width: presentation.geometry.expandedSize.width,
                        height: presentation.geometry.expandedSize.height)
                 .frame(maxWidth: .infinity, alignment: .top)
                 .clipShape(NotchSilhouette(metrics: presentation.metrics))
                 .allowsHitTesting(presentation.contentStage > 0)
                 .accessibilityHidden(presentation.contentStage == 0)
+            }
             if !presentation.geometry.hasNotch {
                 Text(AppConfig.wordmark).font(Typography.wordmark)
                 .foregroundStyle(Color.paper)
@@ -62,6 +66,7 @@ struct NotchOverlayView: View {
     @State private var sleepy = false
     @ObservedObject private var settings = SettingsStore.shared
     private var hasWorkspace: Bool { sharing.isPresenting || scanner.isPresenting || links.isPresenting }
+    private var focusedActions: ActionCoordinator { actions.coordinator(for: (store.activeItem ?? store.files.last)?.id) }
     private var working: Bool { links.isBusy || actions.isBusy || scanner.isBusy || store.isImporting }
 
     private var expandedContent: some View {
@@ -105,7 +110,7 @@ struct NotchOverlayView: View {
                         if let item = store.activeItem ?? store.files.last { links.show(item) }
                         else { links.showMyLinks() }
                     }
-                }.disabled(working).revealed(presentation.contentStage >= 3)
+                }.disabled(links.isBusy || scanner.isBusy || sharing.isBusy || store.isImporting).revealed(presentation.contentStage >= 3)
                 HStack {
                     Spacer()
                     if let shortcut = settings.value.shortcut {
@@ -138,9 +143,11 @@ struct NotchOverlayView: View {
     private var dropMessage: String {
         if store.isDropTargeted { return String(localized: "Yes, that one") }
         if store.isImporting { return String(localized: "Adding…") }
+        if focusedActions.isWaiting { return String(localized: "Waiting") }
         if actions.isBusy { return String(localized: "Working on it") }
+        if focusedActions.job?.phase == .failure { return NotchiAttention.short(focusedActions.job?.error ?? String(localized: "Action failed")) }
         if actions.isComplete { return String(localized: "Looking good") }
-        if store.hasError { return NotchiAttention.short(store.message ?? String(localized: "Try again")) }
+        if store.hasError { return String(localized: "Drop unavailable") }
         return PanelLayout.messages[messageIndex].localized
     }
     private func wake() { lastInput = .now; sleepy = false }
@@ -153,9 +160,9 @@ struct NotchOverlayView: View {
     private var mascot: some View {
         BlobMascot(gaze: presentation.gaze, isActive: presentation.wantsExpanded,
                    isTargeted: store.isDropTargeted, gulpToken: store.gulpToken,
-                   isWorking: links.isBusy || actions.isBusy || scanner.isBusy || (sharing.isBusy && !sharing.isFlying), happyToken: actions.successToken + scanner.successToken + links.successToken,
-                   hasError: sharing.isPresenting ? sharing.toast?.isError == true : actions.job?.phase == .failure,
-                   waveToken: sharing.waveToken, isReeling: actions.isMediaWorking, isReading: scanner.reading, thumbToken: links.successToken, isSleepy: sleepy)
+                   isWorking: links.isBusy || (actions.isBusy && !focusedActions.isWaiting) || scanner.isBusy || (sharing.isBusy && !sharing.isFlying), happyToken: focusedActions.successToken + scanner.successToken + links.successToken,
+                   hasError: store.hasError || (sharing.isPresenting ? sharing.toast?.isError == true : actions.job?.phase == .failure),
+                   waveToken: sharing.waveToken, isReeling: actions.isMediaWorking && !focusedActions.isWaiting, isReading: scanner.reading, thumbToken: links.successToken, isSleepy: sleepy || focusedActions.isWaiting)
     }
 }
 

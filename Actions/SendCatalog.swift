@@ -7,7 +7,7 @@ struct InstalledSendApp: Identifiable {
     var isWhatsApp: Bool { id.lowercased().contains("whatsapp") }
     var maximumDocumentBytes: Int64? {
         // WhatsApp documents: https://faq.whatsapp.com/453914586839706/
-        isWhatsApp ? 2_000_000_000 : nil
+        isWhatsApp ? Limits.send[.whatsapp] : nil
     }
 }
 struct SendAppHandoff {

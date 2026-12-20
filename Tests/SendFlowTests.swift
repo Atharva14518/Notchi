@@ -106,12 +106,12 @@ final class SendFlowTests: XCTestCase {
         XCTAssertEqual(model.waveToken, 0)
         XCTAssertFalse(model.isBusy)
     }
-    func testSaveCopyPreservesOriginalAndAtomicallyReplacesDestination() async throws {
+    func testSaveRefusesExistingDestinationAndPreservesBothFiles() async throws {
         let original = try file("original.txt", contents: "new bytes")
         let target = try file("saved.txt", contents: "old bytes")
-        try await SendFileExporter().export([original], to: target)
+        do { try await SendFileExporter().export([original], to: target); XCTFail("Must never overwrite") } catch { }
         XCTAssertEqual(try String(contentsOf: original, encoding: .utf8), "new bytes")
-        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "new bytes")
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "old bytes")
     }
     func testMultiSaveDisambiguatesNamesAndPreservesFolders() async throws {
         let a = try file("a/same.txt", contents: "one")

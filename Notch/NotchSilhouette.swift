@@ -14,9 +14,11 @@ struct NotchSilhouette: Shape {
     var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
         get { .init(.init(metrics.size.width, metrics.size.height), .init(metrics.topRadius, metrics.bottomRadius)) }
         set {
-            metrics = SilhouetteMetrics(size: CGSize(width: newValue.first.first, height: newValue.first.second),
+            let updated = SilhouetteMetrics(size: CGSize(width: newValue.first.first, height: newValue.first.second),
                                         topRadius: newValue.second.first, bottomRadius: newValue.second.second)
-            onPresentation?(metrics)
+            guard updated != metrics else { return }
+            metrics = updated
+            onPresentation?(updated)
         }
     }
 

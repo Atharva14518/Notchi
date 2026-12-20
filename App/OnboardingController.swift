@@ -137,6 +137,7 @@ struct OnboardingView: View {
     @ViewBuilder private var chapterContent: some View {
         switch step {
         case .welcome:
+            InstallReadinessView()
             paragraph(String(localized: "A tiny home for the files you’re moving between apps. Drop them at the top of your screen, make a quick edit, then send them on."))
             OnboardingDemo().frame(height: 245)
             lesson("cursorarrow", title: String(localized: "Always within reach"), text: String(localized: "Move your pointer to the notch to open the shelf. On a display without a notch, use the floating pill at the top. It follows your cursor between displays unless you choose a fixed display."))

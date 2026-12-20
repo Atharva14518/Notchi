@@ -18,6 +18,7 @@ final class ShelfStore: ObservableObject {
     @Published private(set) var gulpToken = 0
     @Published var message: String?
     @Published var hasError = false
+    @Published var retentionWarning: String?
     @Published var isPresentingDialog = false
     private var restoreFailed = false
     private var settings: SettingsStore?
@@ -68,6 +69,7 @@ final class ShelfStore: ObservableObject {
     }
 
     func add(_ urls: [URL], isNew: Bool = false, originalSize: Int64? = nil, beside source: UUID? = nil, expand: Bool = true) {
+        hasError = false; message = nil
         var additions: [ShelfItem] = []
         for url in urls where url.isFileURL {
             let normalized = url.standardizedFileURL
@@ -92,7 +94,12 @@ final class ShelfStore: ObservableObject {
 
     func addActionResult(_ result: ActionResult, source: ShelfItem, policy: OriginalPolicy, expand: Bool = true) {
         guard !result.outputs.isEmpty else { return }
-        add(result.outputs, isNew: true,
+        let unique = result.outputs.filter { output in
+            guard let hash = CompressionPolicy.marker(output) else { return true }
+            return !files.contains { CompressionPolicy.marker($0.url) == hash }
+        }
+        guard !unique.isEmpty else { return }
+        add(unique, isNew: true,
             originalSize: result.outputs.count == 1 ? result.comparison?.before : nil, beside: source.id, expand: expand)
         // Only replace the shelf card after every output was accepted.
         if policy == .replace, result.outputs.allSatisfy({ output in files.contains { $0.url == output.standardizedFileURL } }),
@@ -127,6 +134,7 @@ final class ShelfStore: ObservableObject {
         unavailableRecords.removeAll()
         message = nil
         hasError = false
+        retentionWarning = nil
         save()
     }
 
@@ -152,7 +160,7 @@ final class ShelfStore: ObservableObject {
     }
 
     func systemDragChanged(_ active: Bool) {
-        if active && !isSystemDragActive { dropSession = UUID() }
+        if active && !isSystemDragActive && !isDropTargeted { dropSession = UUID() }
         isSystemDragActive = active
         if !active { draggingOutID = nil }
         if active { isExpanded = true }
@@ -211,7 +219,7 @@ final class ShelfStore: ObservableObject {
         isImporting = importCount > 0
         isDropTargeted = false
         if !result.errors.isEmpty { report(result.errors.joined(separator: " ")) }
-        else { message = nil }
+        else if !hasError { message = nil }
     }
 
     func report(_ message: String) { self.message = message; hasError = true }
@@ -250,7 +258,7 @@ final class ShelfStore: ObservableObject {
                 includingResourceValuesForKeys: [.contentTypeKey, .fileSizeKey], relativeTo: nil)
             records[item.id] = ShelfBookmark(id: item.id, bookmark: bookmark, addedAt: item.addedAt,
                                              isNew: item.isNew, originalSize: item.originalSize)
-        } catch { report(String(localized: "That file is usable now, but macOS couldn’t save its access for next launch.")) }
+        } catch { retentionWarning = String(localized: "Access not saved. Re-add next launch.") }
     }
     func expire(olderThanDays days: Int, now: Date = Date()) {
         guard days > 0, !restoreFailed else { return }
@@ -261,6 +269,6 @@ final class ShelfStore: ObservableObject {
     }
     private func save(keep: Bool? = nil) {
         do { try persistence.write((keep ?? settings?.value.keepShelf ?? true) ? files.compactMap { records[$0.id] } + unavailableRecords : []) }
-        catch { report(String(localized: "Couldn’t save the shelf index. Your original files are safe.")) }
+        catch { retentionWarning = String(localized: "Shelf not saved. Originals are safe.") }
     }
 }

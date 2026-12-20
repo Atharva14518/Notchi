@@ -1,0 +1,21 @@
+{
+  "name": "launchfilm",
+  "version": "1.0.0",
+  "description": "Notchi launch film, editable local Hyperframes review base",
+  "scripts": {
+    "build": "python3 build.py --format 16x9",
+    "build:portrait": "python3 build.py --format 9x16",
+    "preview": "bash -c \"source env.sh; node_modules/.bin/hyperframes preview --background --port 4317\"",
+    "check": "bash -c \"source env.sh; node_modules/.bin/hyperframes check --json\"",
+    "render": "bash render.sh 16x9"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "gsap": "3.15.1",
+    "hyperframes": "0.9.23"
+  },
+  "private": true
+}

@@ -36,7 +36,7 @@ enum PNGMetadataStripper {
             // Stream payload plus CRC in bounded blocks, including chunks we discard.
             var remaining = length + 4
             while remaining > 0 {
-                let count = Int(min(remaining, 64 * 1024))
+                let count = Int(min(remaining, UInt64(Limits.ioBlock)))
                 let block = try readExactly(count, from: input)
                 if keep { try output.write(contentsOf: block) }
                 remaining -= UInt64(count)

@@ -10,8 +10,8 @@ import UniformTypeIdentifiers
 actor ScanVisionWorker {
     static let shared = ScanVisionWorker()
     private let context = CIContext(options: [.cacheIntermediates: false])
-    static let maximumPages = 20
-    static let maximumDimension = 2200
+    static let maximumPages = Limits.scanPreviewPages
+    static let maximumDimension = Limits.scanWorkDimension
 
     func importPages(_ inputs: [ScanInput], into folder: URL, look: ScanLook,
                      progress: ActionProgress.Reporter? = nil) async throws -> [ScanPage] {
@@ -67,16 +67,26 @@ actor ScanVisionWorker {
     }
 
     func recognize(_ input: ScanInput, mode: ScanMode = .text, progress: ActionProgress.Reporter? = nil) async throws -> RecognitionReport {
-        let images = try load(input)
-        var pages: [RecognitionPage] = [], notice: String?
-        for (index, image) in images.enumerated() {
+        let pdf = try pdfDocument(input)
+        let count = pdf?.pageCount ?? 1
+        var pages: [RecognitionPage] = [], notice: String?, allText = ""
+        for index in 0..<count {
             try Task.checkCancellation()
-            progress?.yield(.init(fraction: Double(index) / Double(max(1, images.count)), message: String(localized: "reading page \(index + 1)…")))
+            progress?.yield(.init(fraction: Double(index) / Double(max(1, count)), message: String(localized: "Page \(index + 1)/\(count)")))
+            let image = try autoreleasepool { () throws -> CGImage in
+                if let pdf { return try render(pdf, index: index) }
+                guard let image = try load(input).first else { throw ScanError.unreadable }; return image
+            }
             let recognized = try await recognizeImage(image, mode: mode)
             notice = recognized.notice ?? notice
-            pages.append(RecognitionPage(image: try thumbnail(image), lines: recognized.lines, barcodes: recognized.codes))
+            if index < Limits.scanPreviewPages {
+                pages.append(RecognitionPage(image: try thumbnail(image), lines: recognized.lines, barcodes: recognized.codes))
+            }
+            let text = recognized.lines.map(\.text).joined(separator: "\n")
+            allText += count > 1 ? "Page \(index + 1)\n\(text)\n\n" : text
+            guard allText.count <= Limits.ocrTextCharacters else { throw ActionError.failed(String(localized: "Text output limit reached")) }
         }
-        return RecognitionReport(pages: pages, languageNotice: notice)
+        return RecognitionReport(pages: pages, languageNotice: notice, completeText: allText, totalPages: count)
     }
     private func recognizeImage(_ image: CGImage, mode: ScanMode,
                                 progress: (@Sendable (Double) -> Void)? = nil) async throws -> (lines: [OCRLine], codes: [DetectedBarcode], notice: String?) {
@@ -159,33 +169,47 @@ actor ScanVisionWorker {
         return data as Data
     }
 
-    private func load(_ input: ScanInput) throws -> [CGImage] {
-        let data: Data
-        switch input { case .file(let url): data = try Data(contentsOf: url, options: .mappedIfSafe); case .data(let bytes): data = bytes }
-        if data.starts(with: Data("%PDF".utf8)) {
-            guard let pdf = PDFDocument(data: data) else { throw ScanError.emptyPDF }
-            guard !pdf.isLocked else { throw ScanError.lockedPDF }
-            guard pdf.pageCount > 0 else { throw ScanError.emptyPDF }
-            guard pdf.pageCount <= Self.maximumPages else { throw ScanError.tooManyPages }
-            return try (0..<pdf.pageCount).map { index in
-                guard let page = pdf.page(at: index), let reference = page.pageRef else { throw ScanError.emptyPDF }
-                var bounds = reference.getBoxRect(.mediaBox)
-                if abs(reference.rotationAngle % 180) == 90 { bounds.size = CGSize(width: bounds.height, height: bounds.width) }
-                guard bounds.width.isFinite, bounds.height.isFinite, bounds.width > 0, bounds.height > 0 else { throw ScanError.emptyPDF }
-                let scale = min(2, CGFloat(Self.maximumDimension) / max(bounds.width, bounds.height))
-                let width = max(1, Int(bounds.width * scale)), height = max(1, Int(bounds.height * scale))
-                guard let bitmap = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                    bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw ScanError.unreadable }
-                bitmap.setFillColor(CGColor(gray: 1, alpha: 1)); bitmap.fill(CGRect(x: 0, y: 0, width: width, height: height))
-                bitmap.concatenate(reference.getDrawingTransform(.mediaBox, rect: CGRect(x: 0, y: 0, width: width, height: height), rotate: 0, preserveAspectRatio: true))
-                bitmap.drawPDFPage(reference)
-                for annotation in page.annotations where annotation.shouldDisplay { annotation.draw(with: .mediaBox, in: bitmap) }
-                guard let image = bitmap.makeImage() else { throw ScanError.unreadable }; return image
-            }
+    private func pdfDocument(_ input: ScanInput) throws -> PDFDocument? {
+        switch input {
+        case .file(let url):
+            try FileAvailability.requireLocal(url)
+            let handle = try FileHandle(forReadingFrom: url); defer { try? handle.close() }
+            guard try handle.read(upToCount: 4) == Data("%PDF".utf8) else { return nil }
+            return try PDFSource.open(url)
+        case .data(let data):
+            guard data.starts(with: Data("%PDF".utf8)) else { return nil }
+            guard let pdf = PDFDocument(data: data), !pdf.isLocked, pdf.pageCount > 0 else { throw ScanError.emptyPDF }
+            return pdf
         }
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: Self.maximumDimension] as CFDictionary) else { throw ScanError.unreadable }
+    }
+    private func render(_ pdf: PDFDocument, index: Int) throws -> CGImage {
+        try Task.checkCancellation()
+        guard let page = pdf.page(at: index), let ref = page.pageRef else { throw ScanError.emptyPDF }
+        var bounds = ref.getBoxRect(.mediaBox)
+        if abs(ref.rotationAngle % 180) == 90 { bounds.size = CGSize(width: bounds.height, height: bounds.width) }
+        guard bounds.width.isFinite, bounds.height.isFinite, bounds.width > 0, bounds.height > 0 else { throw ScanError.emptyPDF }
+        let scale = min(2, CGFloat(Self.maximumDimension) / max(bounds.width, bounds.height))
+        let width = max(1, Int(bounds.width * scale)), height = max(1, Int(bounds.height * scale))
+        guard let bitmap = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw ScanError.unreadable }
+        bitmap.setFillColor(CGColor(gray: 1, alpha: 1)); bitmap.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        bitmap.concatenate(ref.getDrawingTransform(.mediaBox, rect: CGRect(x: 0, y: 0, width: width, height: height), rotate: 0, preserveAspectRatio: true))
+        bitmap.drawPDFPage(ref)
+        for annotation in page.annotations where annotation.shouldDisplay { annotation.draw(with: .mediaBox, in: bitmap) }
+        guard let image = bitmap.makeImage() else { throw ScanError.unreadable }; return image
+    }
+    private func load(_ input: ScanInput) throws -> [CGImage] {
+        if let pdf = try pdfDocument(input) {
+            guard pdf.pageCount <= Self.maximumPages else { throw ScanError.tooManyPages }
+            return try (0..<pdf.pageCount).map { index in try autoreleasepool { try render(pdf, index: index) } }
+        }
+        let source: CGImageSource?
+        switch input {
+        case .file(let url): source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
+        case .data(let bytes): source = CGImageSourceCreateWithData(bytes as CFData, [kCGImageSourceShouldCache: false] as CFDictionary)
+        }
+        guard let source, let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: Self.maximumDimension] as CFDictionary) else { throw ScanError.unreadable }
         return [image]
     }
     private func thumbnail(_ image: CGImage) throws -> CGImage {

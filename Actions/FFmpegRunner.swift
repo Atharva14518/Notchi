@@ -17,7 +17,7 @@ actor FFmpegRunner {
     func inspect(_ input: URL) async throws -> MediaInfo {
         let probe = try executable("ffprobe")
         let process = MediaProcess(executable: probe,
-            arguments: ["-v", "error", "-protocol_whitelist", "file,pipe", "-show_entries", "format=duration:stream=codec_type,width,height,duration:stream_disposition=attached_pic", "-of", "json", input.path], captureOutput: true)
+            arguments: ["-v", "error", "-protocol_whitelist", "file,pipe", "-show_entries", "format=duration,bit_rate:stream=codec_type,width,height,duration,bit_rate:stream_disposition=attached_pic", "-of", "json", input.path], captureOutput: true)
         let id = UUID(); running[id] = process
         defer { running[id] = nil }
         let result = try await withTaskCancellationHandler {
@@ -39,16 +39,22 @@ actor FFmpegRunner {
             duration = time.map(CMTimeGetSeconds) ?? 0
         }
         guard duration.isFinite, duration > 0 else { throw MediaError.invalidDuration }
+        let audio = streams.first { $0["codec_type"] as? String == "audio" }
+        func rate(_ value: Any?) -> Int { (value as? String).flatMap(Int.init) ?? (value as? Int ?? 0) }
+        let audioRate = rate(audio?["bit_rate"])
+        let totalRate = max(0, Int(Double((try? CompressionPolicy.bytes(input)) ?? 0) * 8 / duration))
         return MediaInfo(duration: duration, hasVideo: video != nil,
             hasAudio: streams.contains { $0["codec_type"] as? String == "audio" },
-            width: video?["width"] as? Int ?? 0, height: video?["height"] as? Int ?? 0)
+            width: video?["width"] as? Int ?? 0, height: video?["height"] as? Int ?? 0,
+            videoBitrate: video == nil ? 0 : max(0, rate(video?["bit_rate"]) > 0 ? rate(video?["bit_rate"]) : totalRate - audioRate),
+            audioBitrate: audioRate > 0 ? audioRate : (video == nil ? totalRate : 0))
     }
     func run(input: URL, output: URL, command: MediaCommand, progress: ActionProgress.Reporter) async throws -> URL {
         try Task.checkCancellation()
         let process = MediaProcess(executable: try executable("ffmpeg"), arguments:
             ["-hide_banner", "-nostdin", "-y", "-protocol_whitelist", "file,pipe", "-i", input.path] + command.arguments +
             ["-progress", "pipe:2", "-stats_period", "0.2", "-nostats", output.path],
-            duration: command.duration, progress: progress)
+            duration: command.duration, progress: progress, progressMessage: command.format.isAudio ? String(localized: "Audio") : String(localized: "Video"))
         let id = UUID(); running[id] = process
         defer { running[id] = nil }
         do {
@@ -69,7 +75,7 @@ actor FFmpegRunner {
 
 /// A small synchronization boundary for Foundation.Process and its cancellation
 /// flag. Buffers are local to the reader queues, not shared with the UI/actor.
-private final class MediaProcess: @unchecked Sendable {
+final class MediaProcess: @unchecked Sendable {
     private let process = Process()
     private let lock = NSLock()
     private var cancelled = false
@@ -77,11 +83,12 @@ private final class MediaProcess: @unchecked Sendable {
     private let captureOutput: Bool
     private let duration: Double?
     private let progress: ActionProgress.Reporter?
+    private let progressMessage: String
     init(executable: URL, arguments: [String], captureOutput: Bool = false,
-         duration: Double? = nil, progress: ActionProgress.Reporter? = nil) {
-        process.executableURL = executable; process.arguments = arguments
+         duration: Double? = nil, progress: ActionProgress.Reporter? = nil, directory: URL? = nil, progressMessage: String = String(localized: "Encoding")) {
+        process.executableURL = executable; process.arguments = arguments; process.currentDirectoryURL = directory
         process.standardInput = FileHandle.nullDevice
-        self.captureOutput = captureOutput; self.duration = duration; self.progress = progress
+        self.captureOutput = captureOutput; self.duration = duration; self.progress = progress; self.progressMessage = progressMessage
     }
     func cancel() {
         // Dispatch immediately; a cancelling MainActor never waits for a pipe,
@@ -133,7 +140,7 @@ private final class MediaProcess: @unchecked Sendable {
             if let duration = progressDuration, let fraction = parser.consume(chunk, duration: duration) {
                 let elapsed = ProcessInfo.processInfo.systemUptime - start
                 let eta: TimeInterval? = fraction > 0.02 ? max(0, elapsed * (1 - fraction) / fraction) : nil
-                progress?.yield(.init(fraction: fraction, message: String(localized: "encoding…"), estimatedRemaining: eta))
+                progress?.yield(.init(fraction: fraction, message: progressMessage, estimatedRemaining: eta))
             }
         }
         process.waitUntilExit(); group.wait()

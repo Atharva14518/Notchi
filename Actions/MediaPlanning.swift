@@ -6,41 +6,48 @@ struct MediaInfo: Sendable {
     var hasAudio: Bool
     var width: Int = 0
     var height: Int = 0
+    var videoBitrate: Int = 0
+    var audioBitrate: Int = 0
 }
-struct MediaRange: Sendable { var start: Double; var end: Double; var duration: Double { end - start } }
-enum VideoPreset: String, Sendable, CaseIterable {
+struct MediaRange: Sendable, Codable { var start: Double; var end: Double; var duration: Double { end - start } }
+enum VideoPreset: String, Sendable, CaseIterable, Codable {
     case whatsapp = "WhatsApp", email = "Email", instagramStory = "Instagram story", instagramSquare = "Instagram square", smallest = "Smallest", highQuality = "High quality"
     var targetBytes: Int64? { switch self { case .whatsapp: return 16_000_000; case .email: return 25_000_000; default: return nil } }
 }
-enum MediaFormat: String, Sendable, CaseIterable {
+enum MediaFormat: String, Sendable, CaseIterable, Codable {
     case mp4, mov, gif, webm, mp3, m4a, wav, flac
     var isAudio: Bool { [.mp3, .m4a, .wav, .flac].contains(self) }
 }
-enum MediaOperation: Sendable {
+enum MediaOperation: Sendable, Codable {
+    case fit(Int64)
     case preset(VideoPreset, lowerResolution: Bool = false)
     case convert(MediaFormat), extract(MediaFormat), trim(MediaRange?), mute, compressAudio
+    case compress(QualityPreset)
     var id: String {
         switch self {
+        case .fit(let maximum): return "fit-\(maximum)"
         case .preset(let p, let lower): return "preset-\(p.rawValue)-\(lower)"
         case .convert(let f): return "media-convert-\(f.rawValue)"
         case .extract(let f): return "extract-\(f.rawValue)"
         case .trim: return "trim"
         case .mute: return "mute"
         case .compressAudio: return "compress-audio"
+        case .compress: return "compress-media"
         }
     }
     var title: String {
         switch self {
+        case .fit: return String(localized: "Shrink to fit")
         case .preset(let p, let lower): return p.rawValue + (lower ? String(localized: " · 360p") : String(localized: ""))
         case .convert(let f): return f.rawValue.uppercased()
         case .extract(let f): return String(localized: "audio · \(f.rawValue)")
         case .trim: return String(localized: "trim")
         case .mute: return String(localized: "mute")
-        case .compressAudio: return String(localized: "compress audio")
+        case .compressAudio, .compress: return String(localized: "compress")
         }
     }
     var icon: String {
-        switch self { case .extract, .compressAudio: return "waveform"; case .mute: return "speaker.slash"; case .trim: return "scissors"; default: return "film" }
+        switch self { case .extract, .compressAudio, .compress: return "waveform"; case .mute: return "speaker.slash"; case .trim: return "scissors"; default: return "film" }
     }
 }
 enum MediaError: LocalizedError {
@@ -126,6 +133,19 @@ enum MediaPlanner {
         var args: [String] = [], format: MediaFormat = info.hasVideo ? .mp4 : .m4a
         var duration = info.duration, target: Int64?
         switch operation {
+        case .fit(let maximum):
+            target = maximum
+            if info.hasVideo {
+                let rate = try TargetBitrate.calculate(targetBytes: maximum, duration: duration, audioBitrate: info.hasAudio ? 64_000 : 0)
+                let capped = info.videoBitrate > 0 ? min(rate.video, max(16_000, Int(Double(info.videoBitrate) * 0.9))) : rate.video
+                args = video + ["-vf", fitted(width: 1280, height: 720), "-b:v", "\(capped)", "-maxrate", "\(capped)", "-bufsize", "\(capped * 2)", "-c:a", "aac", "-b:a", "64000"]
+            } else {
+                guard info.hasAudio else { throw MediaError.invalidDuration }
+                let budget = Int(Double(maximum) * 0.9 * 8 / duration)
+                guard budget >= 32_000 else { throw MediaError.engine(String(localized: "Trim to fit")) }
+                format = .m4a
+                args = ["-map", "0:a:0", "-vn", "-c:a", "aac", "-b:a", "\(min(budget, info.audioBitrate > 0 ? info.audioBitrate : 128_000, 128_000))"]
+            }
         case .preset(let preset, let lower):
             guard info.hasVideo else { throw MediaError.engine(String(localized: "This preset needs a video track.")) }
             args = video
@@ -134,7 +154,8 @@ enum MediaPlanner {
                 do { rate = try TargetBitrate.calculate(targetBytes: bytes, duration: duration,
                     audioBitrate: info.hasAudio ? 64_000 : 0, minimumVideo: lower ? 40_000 : 120_000) }
                 catch { throw MediaError.targetTooSmall(preset, lowerResolution: lower) }
-                args += ["-b:v", "\(rate.video)", "-maxrate", "\(rate.video)", "-bufsize", String(localized: "\(rate.video * 2)"), "-constant_bit_rate", "1",
+                let capped = info.videoBitrate > 0 ? min(rate.video, max(16_000, Int(Double(info.videoBitrate) * 0.9))) : rate.video
+                args += ["-b:v", "\(capped)", "-maxrate", "\(capped)", "-bufsize", "\(capped * 2)", "-constant_bit_rate", "1",
                          "-vf", lower ? fitted(width: 640, height: 360) : fitted(width: 1280, height: 720),
                          "-c:a", "aac", "-b:a", "64000"]
                 target = bytes
@@ -167,6 +188,20 @@ enum MediaPlanner {
         case .mute:
             guard info.hasVideo else { throw MediaError.engine(String(localized: "This file has no video to mute.")) }
             args = ["-map", "0:v:0", "-c:v", "h264_videotoolbox", "-allow_sw", "1", "-pix_fmt", "yuv420p", "-vf", fit, "-b:v", "4000k", "-an"]
+        case .compress(let preset):
+            if info.hasVideo {
+                let ceiling = preset == .tiny ? 600_000 : (preset == .balanced ? 1_500_000 : 4_000_000)
+                let bitrate = info.videoBitrate > 0 ? min(ceiling, Int(Double(info.videoBitrate) * 0.9)) : ceiling
+                guard bitrate >= 16_000 else { throw MediaError.engine(String(localized: "Already efficient")) }
+                let height = preset == .tiny ? 480 : (preset == .balanced ? 720 : 1080)
+                args = video + ["-vf", fitted(width: height * 16 / 9, height: height), "-b:v", "\(bitrate)", "-maxrate", "\(bitrate)", "-bufsize", "\(bitrate * 2)"]
+                args += ["-c:a", "aac", "-b:a", "\(min(preset == .tiny ? 64_000 : (preset == .balanced ? 96_000 : 128_000), info.audioBitrate > 0 ? info.audioBitrate : 128_000))"]
+            } else {
+                guard info.hasAudio else { throw MediaError.engine(String(localized: "No audio track")) }
+                format = .m4a
+                let rate = min(preset == .tiny ? 64_000 : (preset == .balanced ? 96_000 : 128_000), info.audioBitrate > 0 ? info.audioBitrate : 128_000)
+                args = ["-map", "0:a:0", "-vn", "-c:a", "aac", "-b:a", "\(rate)"]
+            }
         case .compressAudio:
             guard info.hasAudio else { throw MediaError.engine(String(localized: "This file has no audio track.")) }
             format = .m4a; args = ["-map", "0:a:0", "-vn", "-c:a", "aac", "-b:a", "64k"]

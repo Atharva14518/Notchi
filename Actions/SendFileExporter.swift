@@ -13,6 +13,11 @@ actor SendFileExporter {
                 throw ActionError.failed(String(localized: "Choose a different name or location to keep the originals in place."))
             }
         }
+        guard !manager.fileExists(atPath: destination.path) else {
+            throw ActionError.failed(String(localized: "A file already exists there. Choose a new name."))
+        }
+        let expected = try sources.reduce(Int64(0)) { $0 + Int64(try $1.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize ?? 0) }
+        try OutputSafety.preflight(at: destination.deletingLastPathComponent(), expectedBytes: expected)
         let staging = destination.deletingLastPathComponent().appendingPathComponent(".notchi-save-\(UUID().uuidString)")
         defer { try? manager.removeItem(at: staging) }
         if sources.count == 1 {
@@ -32,8 +37,8 @@ actor SendFileExporter {
             }
         }
         try Task.checkCancellation()
-        if manager.fileExists(atPath: destination.path) {
-            _ = try manager.replaceItemAt(destination, withItemAt: staging)
-        } else { try manager.moveItem(at: staging, to: destination) }
+        // FileManager refuses an existing destination, including one created
+        // during the copy. Never replace user-owned data (even after Save UI).
+        try manager.moveItem(at: staging, to: destination)
     }
 }

@@ -63,7 +63,10 @@ struct CountUpSavings: View {
         VStack(alignment: .leading, spacing: 3) {
             if comparison.saved > 0 {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    AnimatedSavedBytes(value: savedBytes).font(compact ? Typography.button : Typography.heading).foregroundStyle(Color.acid)
+                    Group {
+                        if compact { Text(ByteCountFormatter.string(fromByteCount: comparison.after, countStyle: .file)).monospacedDigit() }
+                        else { AnimatedSavedBytes(value: savedBytes) }
+                    }.font(compact ? Typography.button : Typography.heading).foregroundStyle(Color.acid)
                         .lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 0)
                     AnimatedPercent(value: value).font(Typography.button).foregroundStyle(Color.acid)
@@ -95,7 +98,7 @@ private struct AnimatedSavedBytes: View, Animatable {
 private struct AnimatedPercent: View, Animatable {
     var value: Double
     var animatableData: Double { get { value } set { value = newValue } }
-    var body: some View { Text(String(localized: "\(Int(value.rounded()))% smaller")).monospacedDigit() }
+    var body: some View { Text(String(localized: "−\(Int(value.rounded()))%")).monospacedDigit() }
 }
 
 struct CardShake: GeometryEffect {

@@ -23,6 +23,7 @@ actor SendAttachmentPreparer {
         do {
             for source in sources {
                 try Task.checkCancellation()
+                try FileAvailability.requireLocal(source)
                 guard source.isFileURL else { throw ActionError.failed(String(localized: "Add this file to the shelf before sharing it.")) }
                 if source.startAccessingSecurityScopedResource() { scoped.append(source) }
                 guard manager.isReadableFile(atPath: source.path) else {

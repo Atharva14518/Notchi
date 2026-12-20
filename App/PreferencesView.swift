@@ -9,14 +9,16 @@ struct PreferencesView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab = Tab.general
     @State private var screens = NSScreen.screens
-    @State private var updates = false
+    @ObservedObject private var updater = UpdateManager.shared
+    @AppStorage("notchi.crashReporting") private var crashReporting = false
+    @AppStorage("notchi.showLimits") private var showLimits = false
     enum Tab: String, CaseIterable {
         case general = "General", shelf = "Shelf", actions = "Actions", shortcuts = "Shortcuts", about = "About"
         var symbol: String {
             switch self { case .general: return "gearshape"; case .shelf: return "tray"; case .actions: return "wand.and.stars"; case .shortcuts: return "keyboard"; case .about: return "info.circle" }
         }
         var height: CGFloat {
-            switch self { case .general: return 460; case .shelf: return 480; case .actions: return 280; case .shortcuts: return 480; case .about: return 430 }
+            switch self { case .general: return 460; case .shelf: return 480; case .actions: return 580; case .shortcuts: return 480; case .about: return 650 }
         }
     }
     var body: some View {
@@ -46,7 +48,8 @@ struct PreferencesView: View {
             .navigationTitle(tab.rawValue.localized)
             .animation(Animations.settingsFade, value: tab)
             .onChange(of: tab) { _, _ in hotkey.cancelRecording() }
-            .task { login.refresh(); permission.refresh() }
+            .task { login.refresh(); permission.refresh(); if showLimits { tab = .actions; showLimits = false } }
+            .onChange(of: showLimits) { _, requested in if requested { tab = .actions; showLimits = false } }
             .onDisappear { hotkey.cancelRecording() }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in login.refresh(); permission.refresh() }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in hotkey.cancelRecording() }
@@ -123,6 +126,7 @@ struct PreferencesView: View {
         }
     }
     private var actions: some View {
+        Group {
         Section {
             SettingsFormRow(String(localized: "Compression")) {
                 NotchiPicker(String(localized: "Compression"), selection: $settings.value.compression, options: QualityPreset.allCases.map { NotchiOption($0.rawValue,$0.rawValue) })
@@ -134,6 +138,11 @@ struct PreferencesView: View {
                 NotchiPicker(String(localized: "Originals"), selection: $settings.value.originals, options: OriginalPolicy.allCases.map { NotchiOption($0,$0 == .keep ? String(localized: "Keep both") : String(localized: "Replace card")) })
             }
         } header: { sectionTitle("DEFAULTS") }
+        Section {
+            NotchiToggle(String(localized: "Large files"), isOn: $settings.value.largeFiles)
+            LargeFileLimitsView()
+        } header: { sectionTitle("LIMITS") }
+        }
     }
     private var shortcuts: some View {
         Group {
@@ -148,14 +157,23 @@ struct PreferencesView: View {
                     BlobMascot(gaze: .zero, isActive: true, isTargeted: false).scaleEffect(0.7).frame(width: 58,height: 52)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(AppConfig.wordmark).font(Typography.wordmark)
-                        Text(String(localized: "Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))"))
+                        Text(String(localized: "Version \(AppConfig.releaseVersion) (\(AppConfig.buildNumber))"))
                             .font(Typography.settingsLabel).foregroundStyle(Color.secondaryText)
                     }
                 }.frame(minHeight: 60)
                 SettingsFormRow(String(localized: "Updates")) {
-                    Button(String(localized: "Check for updates")) { updates = true }
+                    Button(String(localized: "Check for updates")) { updater.check() }
                 }
-                if updates { Text(String(localized: "Updates coming soon")).foregroundStyle(Color.secondaryText) }
+                NotchiToggle(String(localized: "Automatic checks"), isOn: $updater.automatic).disabled(!updater.available)
+                if let message = updater.message { NotchiAttention(message: message, isError: true) }
+                NotchiToggle(String(localized: "Crash reports"), isOn: $crashReporting)
+                    .disabled(!Diagnostics.shared.crashConfigured)
+                    .help(String(localized: "Optional. No file names, paths or contents."))
+                    .onChange(of: crashReporting) { _, _ in Diagnostics.shared.configureCrashReporting() }
+                if !Diagnostics.shared.crashConfigured {
+                    Text(String(localized: "Crash reports unavailable")).foregroundStyle(Color.secondaryText)
+                }
+                FeedbackView()
                 SettingsFormRow(String(localized: "Privacy")) {
                     Button(String(localized: "Privacy")) {
                         if let url = Bundle.main.url(forResource: "PRIVACY", withExtension: "md") { NSWorkspace.shared.open(url) }

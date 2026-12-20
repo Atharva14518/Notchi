@@ -43,7 +43,7 @@ final class PermissionManager: ObservableObject {
     @discardableResult
     func refresh() -> Bool {
         let trusted = check()
-        if trusted != isTrusted { isTrusted = trusted }
+        if trusted != isTrusted { isTrusted = trusted; Diagnostics.shared.record(trusted ? .permissionGranted : .permissionUnavailable) }
         return trusted
     }
     func request() {

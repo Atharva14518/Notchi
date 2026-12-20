@@ -26,12 +26,33 @@ final class ScanCoordinator: ObservableObject {
     @Published private(set) var progress: Double?
     @Published private(set) var animationToken = 0
     @Published private(set) var successToken = 0
+    @Published private(set) var heavyPrompt: PreflightReport?
+    @Published private(set) var preflightBlock: PreflightReport?
+    private var heavyContinuation: CheckedContinuation<Bool, Never>?
+    var isWaiting: Bool { heavyPrompt != nil || status == String(localized: "Waiting") }
+    func startHeavy() { heavyPrompt = nil; let c = heavyContinuation; heavyContinuation = nil; c?.resume(returning: true) }
+    private func approveHeavy(_ report: PreflightReport) async throws {
+        try Task.checkCancellation()
+        let accepted = await withTaskCancellationHandler {
+            await withCheckedContinuation { c in heavyContinuation = c; heavyPrompt = report }
+        } onCancel: { Task { @MainActor [weak self] in self?.declineHeavy() } }
+        guard accepted else { throw CancellationError() }
+    }
+    private func declineHeavy() { heavyPrompt = nil; let c = heavyContinuation; heavyContinuation = nil; c?.resume(returning: false) }
     private var work: Task<Void, Never>?
     private var generation = UUID()
     private var folder = ScanCoordinator.draftFolder()
     private let exporter: Exporter
     init(exporter: @escaping Exporter = { pages, searchable, folder, progress in
-        try await ScanVisionWorker.shared.export(pages, searchable: searchable, into: folder, progress: progress)
+        guard let first = pages.first else { throw ScanError.emptyPDF }
+        let result = try await NativeFileAction(operation: .scanPDF(pages.map(\.correctedURL), searchable: searchable))
+            .run(item: ShelfItem(url: first.correctedURL), progress: progress)
+        guard let source = result.outputs.first else { throw ScanError.exportFailed }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let target = folder.appendingPathComponent("Scan.pdf")
+        try FileManager.default.moveItem(at: source, to: target)
+        try? FileManager.default.removeItem(at: source.deletingLastPathComponent())
+        return target
     }) { self.exporter = exporter }
     private static func draftFolder() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("Notchi/ScanDrafts/\(UUID().uuidString)") }
     var selectedPage: ScanPage? { pages.first { $0.id == selectedPageID } ?? pages.first }
@@ -52,6 +73,7 @@ final class ScanCoordinator: ObservableObject {
         cancel(); isPresenting = false // Closing preserves the current draft until export or app quit.
     }
     func cancel() {
+        declineHeavy()
         generation = UUID(); work?.cancel(); work = nil
         draggingPageID = nil
         isBusy = false; isCapturing = false; progress = nil; status = String(localized: "Stopped. Your existing pages are safe.")
@@ -89,6 +111,13 @@ final class ScanCoordinator: ObservableObject {
         work = Task { [weak self] in
             defer { scoped.forEach { $0.stopAccessingSecurityScopedResource() } }
             do {
+                for input in inputs {
+                    if case .file(let url) = input {
+                        let report = try await PreflightChecker().inspect(ShelfItem(url: url), action: NativeFileAction(operation: .recognitionPreview(.text)), allowHeavy: SettingsStore.shared.value.largeFiles)
+                        guard report.pages <= Limits.scanPreviewPages else { throw ActionError.failed(String(localized: "Scan supports \(Limits.scanPreviewPages) pages")) }
+                        if report.classification == .heavy { try await self?.approveHeavy(report) }
+                    }
+                }
                 let additions = try await ScanVisionWorker.shared.importPages(inputs, into: batch, look: currentLook)
                 try Task.checkCancellation()
                 guard let self, generation == token else { await ScanVisionWorker.shared.removeFolder(batch); return }
@@ -131,7 +160,13 @@ final class ScanCoordinator: ObservableObject {
                 }
             }
             do {
-                let result = try await ScanVisionWorker.shared.recognize(.file(item.url), mode: mode, progress: reporter)
+                let approval = HeavyApproval(confirm: { [weak self] report in try await self?.approveHeavy(report) })
+                let files = try await ExecutionContext.$approval.withValue(approval) {
+                    try await NativeFileAction(operation: .recognitionPreview(mode)).run(item: item, progress: reporter)
+                }
+                defer { if let first = files.outputs.first { try? FileManager.default.removeItem(at: first.deletingLastPathComponent()) } }
+                guard let manifest = files.outputs.first else { throw ScanError.unreadable }
+                let result = try await Task.detached(priority: .utility) { try RecognitionTransport.read(manifest) }.value
                 reporter.finish(); await consumer.value; try Task.checkCancellation()
                 guard let self, generation == token else { return }
                 report = result
@@ -159,7 +194,10 @@ final class ScanCoordinator: ObservableObject {
                 }
             }
             do {
-                let url = try await exportPages(currentPages, includeText, results, reporter)
+                let approval = HeavyApproval(confirm: { [weak self] report in try await self?.approveHeavy(report) })
+                let url = try await ExecutionContext.$approval.withValue(approval) {
+                    try await exportPages(currentPages, includeText, results, reporter)
+                }
                 reporter.finish(); await consumer.value
                 try Task.checkCancellation()
                 guard let self, generation == token else { await ScanVisionWorker.shared.removeFolder(results); return }
@@ -211,13 +249,13 @@ final class ScanCoordinator: ObservableObject {
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(code.payload, forType: .string); status = String(localized: "Code copied!")
     }
     private func begin(_ message: String) -> UUID {
-        generation = UUID(); isBusy = true; error = nil; progress = nil; status = message; return generation
+        generation = UUID(); isBusy = true; error = nil; preflightBlock = nil; progress = nil; status = message; return generation
     }
     private func finish(_ token: UUID) { guard generation == token else { return }; isBusy = false; progress = nil; work = nil }
     private func fail(_ error: Error, token: UUID) {
         guard generation == token else { return }
         if error is CancellationError { status = String(localized: "Stopped. Your existing pages are safe.") }
-        else { self.error = error.localizedDescription }
+        else { self.error = error.localizedDescription; preflightBlock = (error as? PreflightError)?.report }
         finish(token)
     }
     func shutdown() {

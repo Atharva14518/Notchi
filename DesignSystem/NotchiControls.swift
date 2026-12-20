@@ -191,16 +191,21 @@ struct NotchiAttention: View {
     static func short(_ message: String) -> String {
         let lower = message.lowercased()
         if message.split(whereSeparator: \.isWhitespace).count <= 4 { return message }
+        if lower.contains("icloud") { return String(localized: "Download from iCloud") }
+        if lower.contains("download") { return String(localized: "Download in Finder") }
         if lower.contains("size limit") || lower.contains("too large") || lower.contains("exceeds") { return "File too large" }
         if lower.contains("accessibility") || lower.contains("access for") { return "Enable Accessibility" }
         if lower.hasPrefix("cancelled") || lower.hasPrefix("stopped") { return "Cancelled" }
         if lower.contains("copied") { return "Copied" }
         if lower.contains("saved") { return "Saved" }
         if lower.contains("offline") || lower.contains("moved") { return "File unavailable" }
+        if lower.contains("encoding") { return String(localized: "Video") }
+        if lower.contains("disk space") { return String(localized: "Disk is full") }
+        if lower.contains("permission") || lower.contains("access denied") { return String(localized: "File access denied") }
         if lower.contains("reading") { return "Reading…" }
         if lower.contains("building") || lower.contains("preparing") { return "Preparing…" }
         if lower.contains("no text") || lower.contains("no readable text") { return "No text found" }
         if lower.contains("dark") { return "Needs more light" }
-        return String(localized: "Try again")
+        return String(localized: "Action failed")
     }
 }

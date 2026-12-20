@@ -106,6 +106,19 @@ final class ScanningTests: XCTestCase {
         XCTAssertEqual(pdf.pageCount, 2)
         XCTAssertTrue(pdf.string?.contains("2048") == true)
     }
+    func testSearchableExportThroughIsolatedActionWorker() async throws {
+        let input = folder.appendingPathComponent("page.png")
+        try png(bitmap()).write(to: input)
+        let (_, reporter) = AsyncStream<ActionProgress>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        defer { reporter.finish() }
+        let result = try await NativeFileAction(operation: .scanPDF([input], searchable: true))
+            .run(item: ShelfItem(url: input), progress: reporter)
+        let output = try XCTUnwrap(result.outputs.first)
+        defer { try? FileManager.default.removeItem(at: output.deletingLastPathComponent()) }
+        let pdf = try XCTUnwrap(PDFDocument(url: output))
+        XCTAssertEqual(pdf.pageCount, 1)
+        XCTAssertTrue(pdf.string?.contains("2048") == true)
+    }
     func testOCRRasterizedRotatedPDFAndBlankTextReport() async throws {
         let image = try bitmap()
         let data = try await ScanVisionWorker.shared.pdfPage(image, lines: [])

@@ -43,3 +43,16 @@ Unmodified static Regular, Medium, SemiBold, Bold, ExtraBold and Black fonts are
 bundled in `Fonts/Poppins/`. The complete license is `Fonts/Poppins/OFL.txt`;
 `SOURCE.json` records the pinned Google Fonts repository commit and SHA-256 hashes.
 Source: https://github.com/google/fonts/tree/main/ofl/poppins
+
+
+## Sparkle 2.10.0
+
+Sparkle project — https://github.com/sparkle-project/Sparkle/tree/2.10.0
+MIT license; its distribution also includes component notices (bspatch, bsdiff,
+liblzma and Ed25519). Upstream license text is bundled as Sparkle-LICENSE.txt.
+
+## Sentry Cocoa 9.30.2
+
+Sentry — https://github.com/getsentry/sentry-cocoa/tree/9.30.2
+MIT license and included component notices. Official checksummed static artifact
+referenced by Packages/Sentry/Package.swift. License: Sentry-LICENSE.md.

@@ -132,12 +132,25 @@ actor DropImporter {
 
     private func resolve(_ provider: NSItemProvider) async throws -> [URL] {
         if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
-            let url: URL = try await withCheckedThrowingContinuation { continuation in
-                let gate = CallbackGate(continuation)
-                provider.loadObject(ofClass: NSURL.self) { object, error in
-                    if let url = object as? URL { gate.finish(.success(url)) }
-                    else { gate.finish(.failure(error ?? ActionError.failed(String(localized: "Couldn’t read that file URL.")))) }
-                }
+            // Finder and browser providers can advertise public.file-url as
+            // UTF-8 data without supporting NSItemProviderReading<NSURL>.
+            // Prefer the scoped object when offered, then decode the actual
+            // registered representation. Never copy a URL's bytes as a file.
+            if provider.canLoadObject(ofClass: NSURL.self) {
+                do {
+                    let url: URL = try await withCheckedThrowingContinuation { continuation in
+                        let gate = CallbackGate(continuation)
+                        provider.loadObject(ofClass: NSURL.self) { object, error in
+                            if let url = object as? URL, url.isFileURL { gate.finish(.success(url)) }
+                            else { gate.finish(.failure(error ?? ActionError.failed(String(localized: "File URL unavailable")))) }
+                        }
+                    }
+                    return [url.standardizedFileURL]
+                } catch { /* Try the raw file-URL representation below. */ }
+            }
+            let bytes = try await data(from: provider, type: UTType.fileURL.identifier)
+            guard let url = Self.fileURL(from: bytes) else {
+                throw ActionError.failed(String(localized: "File URL unavailable"))
             }
             return [url.standardizedFileURL]
         }
@@ -176,6 +189,12 @@ actor DropImporter {
             }
         }
         return [output]
+    }
+
+    nonisolated static func fileURL(from data: Data) -> URL? {
+        guard let string = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters)),
+              let url = URL(string: string), url.isFileURL, !url.path.isEmpty else { return nil }
+        return url
     }
 
     private func data(from provider: NSItemProvider, type: String) async throws -> Data {

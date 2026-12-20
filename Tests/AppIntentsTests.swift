@@ -41,15 +41,19 @@ final class AppIntentsTests: XCTestCase {
             let output = try XCTUnwrap(returned.value); defer { cleanup(output) }
             let url = try XCTUnwrap(output.fileURL)
             let decoded = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
-            XCTAssertEqual(CGImageSourceGetType(decoded) as String?, UTType.jpeg.identifier)
+            XCTAssertEqual(CGImageSourceGetType(decoded) as String?, UTType.png.identifier)
+            XCTAssertNotNil(CGImageSourceCreateImageAtIndex(decoded, 0, nil))
+            XCTAssertLessThanOrEqual(try CompressionPolicy.bytes(url), Int64(original.count))
             XCTAssertFalse(output.removedOnCompletion)
             XCTAssertFalse(model.store.isExpanded)
             XCTAssertFalse(model.actions.isBusy)
             XCTAssertTrue(model.actions.isComplete)
             XCTAssertEqual(model.actions.successToken, 1)
-            XCTAssertEqual(model.store.files.count, 1)
-            XCTAssertTrue(model.store.files[0].isNew)
+            if model.actions.job?.result?.unchangedURL != nil {
+                XCTAssertTrue(model.store.files.isEmpty)
+            } else { XCTAssertEqual(model.store.files.count, 1); XCTAssertTrue(try XCTUnwrap(model.store.files.first).isNew) }
             XCTAssertEqual(try Data(contentsOf: source), original)
+            cleanup(output)
             XCTAssertTrue((try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent("imports").path)).isEmpty)
         }
     }
@@ -181,9 +185,9 @@ final class AppIntentsTests: XCTestCase {
         let pdf = ShelfItem(url: folder.appendingPathComponent("file.pdf"))
         if case .compressPDF(.best) = IntentRuntime.compression(for: pdf, preset: .best).operation {} else { XCTFail("PDF engine") }
         let video = ShelfItem(url: folder.appendingPathComponent("video.mp4"))
-        if case .media(.preset(.smallest, _)) = IntentRuntime.compression(for: video, preset: .tiny).operation {} else { XCTFail("Media engine") }
+        if case .compressFile(.tiny, _) = IntentRuntime.compression(for: video, preset: .tiny).operation {} else { XCTFail("Media engine") }
         let document = ShelfItem(url: folder.appendingPathComponent("file.txt"))
-        if case .zip = IntentRuntime.compression(for: document, preset: .balanced).operation {} else { XCTFail("ZIP engine") }
+        if case .compressFile(.balanced, _) = IntentRuntime.compression(for: document, preset: .balanced).operation {} else { XCTFail("ZIP engine") }
     }
     func testStageRejectsInvalidNameWithoutEscapingOwnedStorage() async throws {
         let stager = IntentFileStager(root: folder.appendingPathComponent("imports"))

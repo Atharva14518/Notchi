@@ -6,13 +6,15 @@ struct DocumentQuad: Equatable, Sendable {
     var topLeft: CGPoint; var topRight: CGPoint; var bottomRight: CGPoint; var bottomLeft: CGPoint
     static let full = DocumentQuad(topLeft: CGPoint(x: 0, y: 1), topRight: CGPoint(x: 1, y: 1), bottomRight: CGPoint(x: 1, y: 0), bottomLeft: .zero)
 }
-struct OCRLine: Identifiable, Sendable {
+struct OCRLine: Identifiable, Sendable, Codable {
+    private enum CodingKeys: String, CodingKey { case text, bounds, confidence }
     let id = UUID()
     var text: String
     var bounds: CGRect // Vision coordinates, normalized, origin at bottom-left.
     var confidence: Float
 }
-struct DetectedBarcode: Identifiable, Sendable {
+struct DetectedBarcode: Identifiable, Sendable, Codable {
+    private enum CodingKeys: String, CodingKey { case payload, symbology, bounds }
     let id = UUID()
     var payload: String
     var symbology: String
@@ -35,7 +37,9 @@ struct RecognitionReport: Identifiable, @unchecked Sendable {
     let id = UUID()
     var pages: [RecognitionPage]
     var languageNotice: String?
-    var text: String { pages.enumerated().compactMap { index, page -> String? in
+    var completeText: String? = nil
+    var totalPages: Int = 0
+    var text: String { if let completeText { return completeText }; return pages.enumerated().compactMap { index, page -> String? in
         guard !page.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return pages.count > 1 ? String(localized: "Page \(index + 1)\n\(page.text)") : page.text
     }.joined(separator: "\n\n") }
@@ -51,7 +55,7 @@ struct ScanPage: Identifiable, @unchecked Sendable {
     var look: ScanLook
 }
 enum ScanInput: Sendable { case file(URL), data(Data) }
-enum ScanMode: Sendable { case text, barcodes }
+enum ScanMode: String, Sendable, Codable { case text, barcodes }
 enum ScanError: LocalizedError {
     case unreadable, lowLight, emptyPDF, lockedPDF, tooManyPages, noText, noBarcode, exportFailed, recognitionTimedOut
     var errorDescription: String? {

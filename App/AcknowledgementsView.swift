@@ -8,7 +8,7 @@ struct AcknowledgementsView: View {
             SettingsFormRow(String(localized: "Open source")) {
                 Button(expanded ? String(localized: "Hide licenses") : String(localized: "Show licenses")) { withAnimation(Animations.settingsFade) { expanded.toggle() } }
             }
-            Text(String(localized: "FFmpeg · LAME · libvpx · Opus · Poppins")).font(Typography.settingsLabel).foregroundStyle(Color.secondaryText)
+            Text(String(localized: "FFmpeg · LAME · libvpx · Opus · Poppins · Sparkle · Sentry")).font(Typography.settingsLabel).foregroundStyle(Color.secondaryText)
             if expanded {
                 Text(notices).font(Typography.settingsLabel).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 HStack {

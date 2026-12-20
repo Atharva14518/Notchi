@@ -14,6 +14,12 @@ final class ShareAction: NSObject, ObservableObject, NSSharingServicePickerDeleg
     @Published private(set) var status = String(localized: "Choose where it goes.")
     @Published private(set) var handoff: SendAppHandoff?
     @Published private(set) var isExternalHandoffActive = false
+    @Published private(set) var limitIssue: SendLimitIssue?
+    var shrinkHandler: ((ShelfItem, Int64) -> Void)?
+    func shrinkToFit() {
+        guard let issue = limitIssue, issue.canShrink, let item = issue.items.first else { return }
+        close(); shrinkHandler?(item, issue.maximum)
+    }
     weak var sourceView: NSView?
     var originFrames: [UUID: CGRect] = [:]
     var tileFrames: [String: CGRect] = [:]
@@ -83,6 +89,7 @@ final class ShareAction: NSObject, ObservableObject, NSSharingServicePickerDeleg
         originFrames = [:]
         tileFrames = [:]
         toast = nil
+        limitIssue = nil
         handoff = nil; serviceFiles = nil
         status = String(localized: "Choose where it goes.")
         lifecycle.begin()
@@ -102,6 +109,10 @@ final class ShareAction: NSObject, ObservableObject, NSSharingServicePickerDeleg
     }
     func choose(_ target: SendTarget) {
         guard !isBusy, let session else { return }
+        if let service = SendLimits.service(for: target), let issue = SendLimits.issue(items: session.items, service: service) {
+            limitIssue = issue; return
+        }
+        limitIssue = nil
         guard session.items.allSatisfy({ FileManager.default.fileExists(atPath: $0.url.path) }) else {
             notify(String(localized: "A file moved or went offline. Add it to the shelf again."), error: true)
             return
@@ -159,9 +170,16 @@ final class ShareAction: NSObject, ObservableObject, NSSharingServicePickerDeleg
         exportTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let files = try await attachments.prepare(session.items.map(\.url))
+                let files = try await attachments.prepare(session.items.map(\.url), zipFolders: true)
                 try Task.checkCancellation()
                 guard self.session?.id == session.id, preparationID == token else { return }
+                if let cap = SendLimits.service(for: service),
+                   let issue = SendLimits.issue(items: files.urls.map { ShelfItem(url: $0) }, service: cap) {
+                    // After folder ZIPs have real sizes, check again before
+                    // opening any external service UI.
+                    limitIssue = SendLimitIssue(service: cap, maximum: issue.maximum, items: session.items)
+                    lifecycle.returned(); return
+                }
                 guard service.canPerform(withItems: files.urls.map { $0 as NSURL }) else {
                     throw ActionError.failed(String(localized: "This service doesn’t accept these files. Use Copy or Save to… and attach them as documents in the destination app."))
                 }

@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-enum ImageFormat: String, CaseIterable, Sendable {
+enum ImageFormat: String, CaseIterable, Sendable, Codable {
     case png = "PNG", jpeg = "JPG", heic = "HEIC", webp = "WebP"
     var contentType: UTType {
         switch self {
@@ -21,15 +21,17 @@ enum ImageFormat: String, CaseIterable, Sendable {
     }
 }
 
-enum QualityPreset: String, CaseIterable, Sendable, Identifiable {
+enum QualityPreset: String, CaseIterable, Sendable, Identifiable, Codable {
     case tiny = "Tiny", balanced = "Balanced", best = "Best"
     var id: Self { self }
-    var quality: Double { switch self { case .tiny: return 0.32; case .balanced: return 0.65; case .best: return 0.9 } }
-    var maxDimension: Int { switch self { case .tiny: return 1280; case .balanced: return 2560; case .best: return 4096 } }
+    var quality: Double { switch self { case .tiny: return 0.5; case .balanced: return 0.7; case .best: return 0.85 } }
+    var maxDimension: Int { switch self { case .tiny: return 2048; case .balanced: return 3000; case .best: return 4096 } }
+    var pdfDPI: Int { switch self { case .tiny: return 100; case .balanced: return 150; case .best: return 200 } }
+    var pdfQuality: Double { switch self { case .tiny: return 0.45; case .balanced: return 0.65; case .best: return 0.8 } }
     var detail: String { String(localized: "\(Int(quality * 100))% · \(maxDimension) px") }
 }
 
-enum ResizeSpec: Sendable {
+enum ResizeSpec: Sendable, Codable {
     case fraction(Double), maxDimension(Int)
 }
 
@@ -57,6 +59,9 @@ enum ImageConversion {
             guard (1...20000).contains(dimension) else { throw ActionError.failed("Use a maximum dimension from 1 to 20,000 pixels.") }
             limit = min(longest, dimension)
         case nil: break
+        }
+        if Int64(width.intValue) * Int64(height.intValue) > Limits.imageBitmapMaxPixels || ExecutionContext.report?.lowMemory == true {
+            limit = min(limit, Limits.imageWorkDimension)
         }
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: limit,

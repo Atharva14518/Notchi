@@ -1,0 +1,4 @@
+Inter Film SemiBold is a local static instance of Inter (weight 600, optical size 32).
+Upstream: https://github.com/google/fonts/tree/main/ofl/inter
+Renamed Inter Film to distinguish this generated static instance. No glyph edits.
+License: SIL Open Font License 1.1, see Inter-OFL.txt.

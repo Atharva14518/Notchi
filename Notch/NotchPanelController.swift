@@ -31,6 +31,10 @@ final class NotchPanelController {
         self.actions = actions
         self.settings = settings
         actions.scanHandler = { [weak scanner] item, mode in scanner?.recognize(item, mode: mode) }
+        sharing.shrinkHandler = { [weak actions, weak store] item, maximum in
+            guard let actions, let store else { return }
+            actions.run(NativeFileAction(operation: .media(.fit(maximum))), item: item, store: store)
+        }
         configureScreen(at: NSEvent.mouseLocation, force: true)
         store.$isExpanded.removeDuplicates().sink { [weak self] expanded in
             guard let self else { return }
@@ -81,6 +85,7 @@ final class NotchPanelController {
         }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in
+                Diagnostics.shared.record(.displayChanged)
                 self?.configureScreen(at: NSEvent.mouseLocation, force: true)
             }.store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification, object: panel)
@@ -185,7 +190,7 @@ final class NotchPanelController {
         let frame = geometry.frame(expanded: true)
         let gaze = CGPoint(x: min(1, max(-1, (point.x - frame.midX) / 180)),
                            y: min(1, max(-1, (frame.midY - point.y) / 120)))
-        if presentation.gaze != gaze { presentation.gaze = gaze }
+        if store.isExpanded && presentation.gaze != gaze { presentation.gaze = gaze }
         let inside = (settings.value.hoverEnabled && geometry.hotZone.insetBy(dx: -settings.value.hoverSensitivity.padding, dy: -settings.value.hoverSensitivity.padding).contains(point))
             || (store.isExpanded && frame.insetBy(dx: -6, dy: -6).contains(point))
         if let expanded = hoverIntent.update(inside: inside, expanded: store.isExpanded,
@@ -227,6 +232,7 @@ final class NotchPanelController {
                 // Report interpolated bounds without publishing them back into SwiftUI.
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.renderGeneration == generation else { return }
+                    guard self.presentationMetrics != metrics else { return }
                     self.presentationMetrics = metrics
                     self.updateMousePassThrough()
                 }
@@ -255,7 +261,7 @@ final class NotchPanelController {
     private func updateMousePassThrough() {
         guard !isSuspended, !spaceIsSettling, !sharing.isExternalHandoffActive, panel.occlusionState.contains(.visible),
               let presentation else {
-            panel.ignoresMouseEvents = true
+            if !panel.ignoresMouseEvents { panel.ignoresMouseEvents = true }
             return
         }
         let metrics = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -266,7 +272,8 @@ final class NotchPanelController {
         let local = CGPoint(x: point.x - r.minX, y: r.maxY - point.y)
         let shape = NotchSilhouette.outline(in: CGRect(origin: .zero, size: r.size),
                                            topRadius: metrics.topRadius, bottomRadius: metrics.bottomRadius)
-        panel.ignoresMouseEvents = !shape.contains(local)
+        let ignore = !shape.contains(local)
+        if panel.ignoresMouseEvents != ignore { panel.ignoresMouseEvents = ignore }
     }
 
     private func spaceChanged() {
@@ -288,6 +295,7 @@ final class NotchPanelController {
     }
 
     private func suspend() {
+        Diagnostics.shared.record(.slept)
         sharing.cancelExternalHandoff()
         isSuspended = true
         hover.stop()
@@ -301,6 +309,7 @@ final class NotchPanelController {
     private func resume() {
         guard isSuspended else { return }
         isSuspended = false
+        Diagnostics.shared.record(.woke)
         hoverIntent = HoverIntent()
         configureScreen(at: NSEvent.mouseLocation, force: true)
         startHover()

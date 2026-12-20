@@ -40,6 +40,16 @@ struct SendTrayView: View {
                     }
                 }.padding(3)
             }.frame(minHeight: 60, maxHeight: 60)
+            if let issue = sharing.limitIssue {
+                HStack {
+                    Label(issue.message, systemImage: "exclamationmark.triangle").font(Typography.caption).foregroundStyle(Color.coral)
+                    Text(Limits.label(issue.maximum)).font(Typography.caption).foregroundStyle(Color.secondaryText)
+                    Spacer(minLength: 0)
+                    if issue.canShrink {
+                        Button(String(localized: "Shrink to fit")) { sharing.shrinkToFit() }.buttonStyle(NotchiButtonStyle(.secondary))
+                    }
+                }.padding(8).background(Color.coral.opacity(0.1), in: Capsule())
+            }
             if let handoff = sharing.handoff {
                 Spacer(minLength: 0)
                 Button { sharing.copyAndOpenHandoff() } label: {

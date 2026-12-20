@@ -1,0 +1,290 @@
+[
+  {
+    "text": "Your",
+    "start": 0.07,
+    "end": 0.38,
+    "line": "01"
+  },
+  {
+    "text": "Mac",
+    "start": 0.38,
+    "end": 0.68,
+    "line": "01"
+  },
+  {
+    "text": "book",
+    "start": 0.68,
+    "end": 1.04,
+    "line": "01"
+  },
+  {
+    "text": "has",
+    "start": 1.04,
+    "end": 1.32,
+    "line": "01"
+  },
+  {
+    "text": "a",
+    "start": 1.32,
+    "end": 1.41,
+    "line": "01"
+  },
+  {
+    "text": "notch.",
+    "start": 1.41,
+    "end": 2.24,
+    "line": "01"
+  },
+  {
+    "text": "It",
+    "start": 2.24,
+    "end": 2.36,
+    "line": "01"
+  },
+  {
+    "text": "is",
+    "start": 2.36,
+    "end": 2.52,
+    "line": "01"
+  },
+  {
+    "text": "nothing.",
+    "start": 2.52,
+    "end": 3.2,
+    "line": "01"
+  },
+  {
+    "text": "Until",
+    "start": 3.8755,
+    "end": 4.6455,
+    "line": "02"
+  },
+  {
+    "text": "now.",
+    "start": 4.6455,
+    "end": 4.9213,
+    "line": "02"
+  },
+  {
+    "text": "Hover",
+    "start": 5.5613,
+    "end": 6.0113,
+    "line": "03"
+  },
+  {
+    "text": "over",
+    "start": 6.0113,
+    "end": 6.4013,
+    "line": "03"
+  },
+  {
+    "text": "it,",
+    "start": 6.4013,
+    "end": 6.8413,
+    "line": "03"
+  },
+  {
+    "text": "and",
+    "start": 6.8413,
+    "end": 7.1313,
+    "line": "03"
+  },
+  {
+    "text": "it",
+    "start": 7.1313,
+    "end": 7.2613,
+    "line": "03"
+  },
+  {
+    "text": "opens.",
+    "start": 7.2613,
+    "end": 7.8812,
+    "line": "03"
+  },
+  {
+    "text": "Drop",
+    "start": 8.9612,
+    "end": 9.7012,
+    "line": "04"
+  },
+  {
+    "text": "any",
+    "start": 9.7012,
+    "end": 10.2713,
+    "line": "04"
+  },
+  {
+    "text": "file.",
+    "start": 10.2713,
+    "end": 10.2734,
+    "line": "04"
+  },
+  {
+    "text": "Compress",
+    "start": 11.9913,
+    "end": 12.8313,
+    "line": "05"
+  },
+  {
+    "text": "it.",
+    "start": 12.8313,
+    "end": 13.3913,
+    "line": "05"
+  },
+  {
+    "text": "105",
+    "start": 13.3913,
+    "end": 14.3213,
+    "line": "05"
+  },
+  {
+    "text": "megabytes",
+    "start": 14.3213,
+    "end": 15.3513,
+    "line": "05"
+  },
+  {
+    "text": "down",
+    "start": 15.3513,
+    "end": 15.6813,
+    "line": "05"
+  },
+  {
+    "text": "to",
+    "start": 15.6813,
+    "end": 15.9113,
+    "line": "05"
+  },
+  {
+    "text": "2.1",
+    "start": 15.9113,
+    "end": 16.7613,
+    "line": "05"
+  },
+  {
+    "text": "megabytes.",
+    "start": 16.7613,
+    "end": 17.7124,
+    "line": "05"
+  },
+  {
+    "text": "Convert",
+    "start": 18.3612,
+    "end": 19.2912,
+    "line": "06"
+  },
+  {
+    "text": "it",
+    "start": 19.2912,
+    "end": 19.3712,
+    "line": "06"
+  },
+  {
+    "text": "in",
+    "start": 19.3712,
+    "end": 19.6013,
+    "line": "06"
+  },
+  {
+    "text": "one",
+    "start": 19.6013,
+    "end": 19.9413,
+    "line": "06"
+  },
+  {
+    "text": "tap.",
+    "start": 19.9413,
+    "end": 20.3212,
+    "line": "06"
+  },
+  {
+    "text": "Send",
+    "start": 25.2027,
+    "end": 25.5327,
+    "line": "08"
+  },
+  {
+    "text": "it",
+    "start": 25.5327,
+    "end": 25.7227,
+    "line": "08"
+  },
+  {
+    "text": "anywhere",
+    "start": 25.7227,
+    "end": 26.4827,
+    "line": "08"
+  },
+  {
+    "text": "without",
+    "start": 26.4827,
+    "end": 27.1627,
+    "line": "08"
+  },
+  {
+    "text": "opening",
+    "start": 27.1627,
+    "end": 27.8327,
+    "line": "08"
+  },
+  {
+    "text": "another",
+    "start": 27.8327,
+    "end": 28.5027,
+    "line": "08"
+  },
+  {
+    "text": "app.",
+    "start": 28.5027,
+    "end": 28.8327,
+    "line": "08"
+  },
+  {
+    "text": "Notchi.",
+    "start": 32.7227,
+    "end": 33.3827,
+    "line": "10"
+  },
+  {
+    "text": "drop",
+    "start": 33.3827,
+    "end": 33.8027,
+    "line": "10"
+  },
+  {
+    "text": "it,",
+    "start": 33.8027,
+    "end": 34.3127,
+    "line": "10"
+  },
+  {
+    "text": "done.",
+    "start": 34.3127,
+    "end": 34.8514,
+    "line": "10"
+  },
+  {
+    "text": "Follow",
+    "start": 35.5914,
+    "end": 35.9914,
+    "line": "11"
+  },
+  {
+    "text": "for",
+    "start": 35.9914,
+    "end": 36.3114,
+    "line": "11"
+  },
+  {
+    "text": "Early",
+    "start": 36.3114,
+    "end": 36.7914,
+    "line": "11"
+  },
+  {
+    "text": "Access.",
+    "start": 36.7914,
+    "end": 37.4014,
+    "line": "11"
+  }
+]

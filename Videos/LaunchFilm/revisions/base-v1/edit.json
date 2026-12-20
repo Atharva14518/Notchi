@@ -1,0 +1,155 @@
+{
+  "duration": 40,
+  "fps": 60,
+  "background": "#0B0B0F",
+  "text": "#F4F2FF",
+  "accent": "#D4FF8C",
+  "musicGain": 0.45,
+  "scenes": [
+    {
+      "id": "hover",
+      "start": 5.5613,
+      "duration": 3.3998999999999997,
+      "source": "01",
+      "in": 0.35,
+      "take": 2.0998999999999994,
+      "label": "01 / HOVER",
+      "title": "Hover.<br>It <em>opens.</em>",
+      "camera": 1.025,
+      "cropHeight": 668,
+      "startHold": 1.3000000000000003
+    },
+    {
+      "id": "drop",
+      "start": 8.9612,
+      "duration": 3.030100000000001,
+      "source": "02",
+      "in": 5.0,
+      "take": 4.0,
+      "label": "02 / DROP",
+      "title": "Drop<br><em>anything.</em>",
+      "camera": 1.035
+    },
+    {
+      "id": "compress",
+      "start": 11.9913,
+      "duration": 6.3698999999999995,
+      "source": "03",
+      "in": 1.5,
+      "take": 7.0,
+      "label": "03 / COMPRESS",
+      "title": "Compress<br>it.",
+      "camera": 1.075,
+      "proof": "105 MB \u2192 2.1 MB",
+      "percent": 98,
+      "proofAt": 3.92,
+      "numberAt": 3.92,
+      "beforeAt": 1.3999999999999986
+    },
+    {
+      "id": "convert",
+      "start": 18.3612,
+      "duration": 3.6600499999999982,
+      "source": "04",
+      "in": 3.5,
+      "take": 4.0,
+      "label": "04 / CONVERT",
+      "title": "Convert<br><em>it.</em>",
+      "camera": 1.035,
+      "detail": "PNG \u2192 JPG"
+    },
+    {
+      "id": "extract",
+      "start": 22.02125,
+      "duration": 3.1814500000000017,
+      "source": "05",
+      "in": 2,
+      "take": 5,
+      "label": "05 / EXTRACT",
+      "title": "Extract<br><em>text.</em>",
+      "camera": 1.035,
+      "detail": "PDF \u2192 TXT"
+    },
+    {
+      "id": "send",
+      "start": 25.2027,
+      "duration": 4.449966666666665,
+      "source": "06",
+      "in": 3.0,
+      "take": 4.5,
+      "label": "06 / SEND",
+      "title": "Ready<br>to <em>send.</em>",
+      "camera": 1.035
+    }
+  ],
+  "introDuration": 5.5613,
+  "introUntil": 3.8755,
+  "endDuration": 7.277299999999997,
+  "endFollow": 2.868699999999997,
+  "voice": {
+    "engine": "Kokoro-82M",
+    "voice": "af_heart",
+    "speed": 0.75,
+    "pronunciation": "NOTCH-ee",
+    "lines": [
+      {
+        "id": "01",
+        "start": 0,
+        "end": 3.2055416666666665,
+        "text": "Your MacBook has a notch. It does nothing."
+      },
+      {
+        "id": "02",
+        "start": 3.755541666666667,
+        "end": 4.921250000000001,
+        "text": "Until now."
+      },
+      {
+        "id": "03",
+        "start": 5.52125,
+        "end": 7.890125,
+        "text": "Hover over it, and it opens."
+      },
+      {
+        "id": "04",
+        "start": 8.92125,
+        "end": 10.273395833333334,
+        "text": "Drop any file."
+      },
+      {
+        "id": "05",
+        "start": 11.92125,
+        "end": 17.712416666666666,
+        "text": "Compress it. One hundred five megabytes down to two point one megabytes."
+      },
+      {
+        "id": "06",
+        "start": 18.32125,
+        "end": 20.4315,
+        "text": "Convert it, in one tap."
+      },
+      {
+        "id": "08",
+        "start": 25.152666666666665,
+        "end": 28.844541666666665,
+        "text": "Send it anywhere, without opening another app."
+      },
+      {
+        "id": "10",
+        "start": 32.65266666666666,
+        "end": 34.85141666666666,
+        "text": "Notchi. Drop it. Done."
+      },
+      {
+        "id": "11",
+        "start": 35.40141666666666,
+        "end": 37.49999999999999,
+        "text": "Follow for early access."
+      }
+    ]
+  },
+  "recapStart": 29.652666666666665,
+  "recapDuration": 3.0700333333333383,
+  "endStart": 32.7227,
+  "endDrop": 0.6599999999999966
+}

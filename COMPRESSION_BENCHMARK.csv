@@ -1,0 +1,37 @@
+file,preset,before,after,saved_percent,state
+text-heavy.pdf,Tiny,1030656,1030656,0,Already small
+text-heavy.pdf,Balanced,1030656,1030656,0,Already small
+text-heavy.pdf,Best,1030656,1030656,0,Already small
+scanned.pdf,Tiny,18751736,128396,99,Smaller
+scanned.pdf,Balanced,18751736,448965,98,Smaller
+scanned.pdf,Best,18751736,1038683,94,Smaller
+vector-slides.pdf,Tiny,59648,59648,0,Already small
+vector-slides.pdf,Balanced,59648,59648,0,Already small
+vector-slides.pdf,Best,59648,59648,0,Already small
+large.jpg,Tiny,5430118,527125,90,Smaller
+large.jpg,Balanced,5430118,2770534,49,Smaller
+large.jpg,Best,5430118,4654826,14,Smaller
+screenshot.png,Tiny,32495,21035,35,Smaller
+screenshot.png,Balanced,32495,21035,35,Smaller
+screenshot.png,Best,32495,32495,0,Already small
+photo.heic,Tiny,1707257,291686,83,Smaller
+photo.heic,Balanced,1707257,673615,61,Smaller
+photo.heic,Best,1707257,770268,55,Smaller
+video.mp4,Tiny,1116742,123077,89,Smaller
+video.mp4,Balanced,1116742,333730,70,Smaller
+video.mp4,Best,1116742,1116742,0,Already efficient
+audio.wav,Tiny,264644,25814,90,Smaller
+audio.wav,Balanced,264644,37875,86,Smaller
+audio.wav,Best,264644,48917,82,Smaller
+images.docx,Tiny,5432720,523884,90,Smaller
+images.docx,Balanced,5432720,2770015,49,Smaller
+images.docx,Best,5432720,4637917,15,Smaller
+images.pptx,Tiny,5433282,524799,90,Smaller
+images.pptx,Balanced,5433282,2770930,49,Smaller
+images.pptx,Best,5433282,4638832,15,Smaller
+archive.zip,Tiny,5430518,5430518,0,Already compressed
+archive.zip,Balanced,5430518,5430518,0,Already compressed
+archive.zip,Best,5430518,5430518,0,Already compressed
+optimized.pdf,Tiny,7555,7555,0,Already small
+optimized.pdf,Balanced,7555,7555,0,Already small
+optimized.pdf,Best,7555,7555,0,Already small

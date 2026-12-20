@@ -60,7 +60,6 @@ final class IntentRuntime {
     func perform(file: IntentFile?, shelfFile: ShelfItemEntity?,
                  operation: (ShelfItem) throws -> NativeFileAction,
                  progress: (@MainActor (ActionProgress) -> Void)? = nil) async throws -> ActionResult {
-        guard !actions.isBusy else { throw busyError }
         guard file == nil || shelfFile == nil else {
             throw ActionError.failed(String(localized: "Choose an input file or a shelf file, not both."))
         }
@@ -84,15 +83,14 @@ final class IntentRuntime {
         }
         do {
             try Task.checkCancellation()
-            guard !actions.isBusy else { throw busyError }
-            let action = try operation(item)
+                let action = try operation(item)
             if store.isExpanded, !store.files.contains(where: { $0.id == item.id }) {
                 store.add([item.url], expand: false)
             }
             // Use the card's actual ID if an incoming file was added for visible progress.
             let visibleItem = store.files.first { $0.url == item.url } ?? item
             let result = try await actions.execute(action, item: visibleItem, store: store, progress: progress)
-            if let stagedURL, !store.files.contains(where: { $0.url == stagedURL }) { await stager.discard(stagedURL) }
+            if let stagedURL, result.unchangedURL == nil, !store.files.contains(where: { $0.url == stagedURL }) { await stager.discard(stagedURL) }
             return result
         } catch {
             if let stagedURL, !store.files.contains(where: { $0.url == stagedURL }) { await stager.discard(stagedURL) }
@@ -107,10 +105,9 @@ final class IntentRuntime {
         switch item.kind {
         case .image: return NativeFileAction(operation: .compressImage(preset.quality))
         case .pdf: return NativeFileAction(operation: .compressPDF(preset.quality))
-        case .video:
-            return NativeFileAction(operation: .media(.preset(preset == .tiny ? .smallest : (preset == .best ? .highQuality : .email))))
-        case .audio: return NativeFileAction(operation: .media(.compressAudio))
-        default: return NativeFileAction(operation: .zip)
+        case .video: return NativeFileAction(operation: .compressFile(preset.quality))
+        case .audio: return NativeFileAction(operation: .compressFile(preset.quality))
+        default: return NativeFileAction(operation: .compressFile(preset.quality))
         }
     }
     nonisolated static func conversion(for item: ShelfItem, format: ShortcutTargetFormat) throws -> NativeFileAction {

@@ -12,6 +12,7 @@ struct FileCard: View {
     @State private var thumbnail: NSImage?
     @State private var appeared = false
     @State private var shake: CGFloat = 0
+    @State private var workClass: WorkClass = .smooth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
     @ObservedObject private var keyboard = KeyboardFocus.shared
@@ -46,7 +47,24 @@ struct FileCard: View {
             .buttonStyle(NotchiButtonStyle(.icon)).padding(4).disabled(actions.isBusy)
             .help(String(localized: "Send \(file.name)")).accessibilityLabel(String(localized: "Forward \(file.name)")) }
         }
-        .overlay(SparkleBurst(trigger: job?.phase == .success ? actions.successToken : 0))
+        .overlay(alignment: .bottomTrailing) {
+            if FileAvailability.needsDownload(file.url) {
+                Image(systemName: "icloud.and.arrow.down").font(.system(size: 11))
+                    .foregroundStyle(Color.acid).padding(8)
+                    .help(String(localized: "Download in Finder"))
+                    .accessibilityLabel(String(localized: "Download needed"))
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if workClass != .smooth {
+                Image(systemName: workClass == .heavy ? "tortoise.fill" : "exclamationmark.circle")
+                    .font(.system(size: 9)).foregroundStyle(Color.sunnyYellow)
+                    .padding(3).background(Color.ink, in: Capsule()).padding(2)
+                    .help(workClass == .heavy ? String(localized: "Heavy file") : String(localized: "Action limit reached"))
+                    .accessibilityLabel(workClass == .heavy ? String(localized: "Heavy file") : String(localized: "Action limit reached"))
+            }
+        }
+        .overlay(SparkleBurst(trigger: job?.phase == .success ? actions.coordinator(for: file.id).successToken : 0))
         .overlay(SparkleBurst(trigger: removing ? 1 : 0, poof: true))
         .contentShape(RoundedRectangle(cornerRadius: 14))
         .onTapGesture { store.select(file, extending: NSEvent.modifierFlags.contains(.command)) }
@@ -81,6 +99,9 @@ struct FileCard: View {
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? nil : Animations.bouncy) { appeared = true }
             thumbnail = await ThumbnailCache.shared.image(for: file)
+            do { workClass = try await PreflightChecker().inspect(file, action: NativeFileAction(operation: .compressFile(.balanced))).classification }
+            catch let error as PreflightError { workClass = error.report.classification }
+            catch { }
         }
     }
     @ViewBuilder private var cardContent: some View {
@@ -101,7 +122,7 @@ struct FileCard: View {
                     Text(file.name).font(Typography.caption).lineLimit(1).truncationMode(.middle)
                     HStack(spacing: 3) {
                         Text(file.detail).font(Typography.caption).foregroundStyle(Color.secondaryText)
-                        if file.isNew { Text(String(localized: "New")).font(Typography.caption).foregroundStyle(Color.mint) }
+                        if file.isNew && !file.isCompressed { Text(String(localized: "New")).font(Typography.caption).foregroundStyle(Color.mint) }
                     }
                 }.padding(.trailing, 20)
             }.frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
@@ -132,15 +153,12 @@ struct FileCard: View {
             Text(file.name).font(Typography.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
             HStack(spacing: 4) {
                 Text(file.detail).font(Typography.caption).foregroundStyle(Color.acid)
-                if file.isNew {
+                if file.isNew && !file.isCompressed {
                     Text(String(localized: "New")).font(Typography.eyebrow).foregroundStyle(Color.ink)
                         .padding(.horizontal, 4).padding(.vertical, 2).background(Color.acid, in: Capsule())
                 }
             }
-            if let savings = file.savings {
-                Text(savings.after < savings.before ? String(localized: "\(savings.percent)% smaller") : String(localized: "new size: \(file.detail)"))
-                    .font(Typography.caption).foregroundStyle(Color.acid).lineLimit(1)
-            }
+
         }
         }
     }

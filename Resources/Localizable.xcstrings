@@ -132,12 +132,42 @@
         }
       }
     },
+    "%lld MP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld MP"
+          }
+        }
+      }
+    },
+    "%lld MP tiled": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld MP tiled"
+          }
+        }
+      }
+    },
     "%lld days": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld days"
+          }
+        }
+      }
+    },
+    "%lld megapixels maximum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld megapixels maximum"
           }
         }
       }
@@ -178,16 +208,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld%%"
-          }
-        }
-      }
-    },
-    "%lld%% smaller": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% smaller"
           }
         }
       }
@@ -414,12 +434,12 @@
         }
       }
     },
-    "A PDF page has invalid dimensions.": {
+    "A file already exists there. Choose a new name.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A PDF page has invalid dimensions."
+            "value": "A file already exists there. Choose a new name."
           }
         }
       }
@@ -507,6 +527,36 @@
         }
       }
     },
+    "About %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %lld min"
+          }
+        }
+      }
+    },
+    "About %lld sec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %lld sec"
+          }
+        }
+      }
+    },
+    "Access not saved. Re-add next launch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access not saved. Re-add next launch."
+          }
+        }
+      }
+    },
     "Accessibility confirmed for this app": {
       "localizations": {
         "en": {
@@ -553,6 +603,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accessibility unconfirmed. Open permission help."
+          }
+        }
+      }
+    },
+    "Action failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action failed"
+          }
+        }
+      }
+    },
+    "Action limit reached": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action limit reached"
+          }
+        }
+      }
+    },
+    "Action unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action unavailable"
           }
         }
       }
@@ -698,12 +778,42 @@
         }
       }
     },
+    "Already compressed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already compressed"
+          }
+        }
+      }
+    },
+    "Already efficient": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already efficient"
+          }
+        }
+      }
+    },
     "Already enabled, but still not working?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Already enabled, but still not working?"
+          }
+        }
+      }
+    },
+    "Already small": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already small"
           }
         }
       }
@@ -738,12 +848,62 @@
         }
       }
     },
+    "Archive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
+          }
+        }
+      }
+    },
+    "Archive too complex": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive too complex"
+          }
+        }
+      }
+    },
+    "Archive too large": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive too large"
+          }
+        }
+      }
+    },
+    "Archive unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive unreadable"
+          }
+        }
+      }
+    },
     "Ask each time": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ask each time"
+          }
+        }
+      }
+    },
+    "Audio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
           }
         }
       }
@@ -764,6 +924,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto-clear days"
+          }
+        }
+      }
+    },
+    "Automatic checks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic checks"
           }
         }
       }
@@ -848,6 +1018,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Cancel and Quit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel and Quit"
           }
         }
       }
@@ -939,6 +1119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check your email address."
+          }
+        }
+      }
+    },
+    "Checking %lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking %lld/%lld"
           }
         }
       }
@@ -1377,6 +1567,16 @@
         }
       }
     },
+    "Convert allowed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert allowed"
+          }
+        }
+      }
+    },
     "Convert an input file or a shelf file. Leave both empty to use the latest card. Images and media use the same formats and engines as the shelf.": {
       "localizations": {
         "en": {
@@ -1469,22 +1669,22 @@
         }
       }
     },
+    "Couldn’t archive. Check file access and disk space.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t archive. Check file access and disk space."
+          }
+        }
+      }
+    },
     "Couldn’t change launch at login. %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t change launch at login. %@"
-          }
-        }
-      }
-    },
-    "Couldn’t compress a PDF page.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t compress a PDF page."
           }
         }
       }
@@ -1529,26 +1729,6 @@
         }
       }
     },
-    "Couldn’t create the new PDF.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t create the new PDF."
-          }
-        }
-      }
-    },
-    "Couldn’t encode a PDF page.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t encode a PDF page."
-          }
-        }
-      }
-    },
     "Couldn’t install the shortcut handler (%d).": {
       "localizations": {
         "en": {
@@ -1585,16 +1765,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t read a finite duration from this file. Try a different copy."
-          }
-        }
-      }
-    },
-    "Couldn’t read that file URL.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t read that file URL."
           }
         }
       }
@@ -1649,16 +1819,6 @@
         }
       }
     },
-    "Couldn’t render a PDF page.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t render a PDF page."
-          }
-        }
-      }
-    },
     "Couldn’t restore the upload.": {
       "localizations": {
         "en": {
@@ -1709,22 +1869,42 @@
         }
       }
     },
-    "Couldn’t save the shelf index. Your original files are safe.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t save the shelf index. Your original files are safe."
-          }
-        }
-      }
-    },
     "Couldn’t send that. Try Copy or Save to… and attach it as a document. %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t send that. Try Copy or Save to… and attach it as a document. %@"
+          }
+        }
+      }
+    },
+    "Crash reports": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crash reports"
+          }
+        }
+      }
+    },
+    "Crash reports unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crash reports unavailable"
+          }
+        }
+      }
+    },
+    "Create PDF": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create PDF"
           }
         }
       }
@@ -1802,6 +1982,36 @@
         }
       }
     },
+    "Disk is full": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk is full"
+          }
+        }
+      }
+    },
+    "Dismiss error": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss error"
+          }
+        }
+      }
+    },
+    "Dismiss result": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss result"
+          }
+        }
+      }
+    },
     "Display": {
       "localizations": {
         "en": {
@@ -1843,6 +2053,46 @@
         }
       }
     },
+    "Download": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        }
+      }
+    },
+    "Download Now in Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Now in Finder"
+          }
+        }
+      }
+    },
+    "Download from iCloud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download from iCloud"
+          }
+        }
+      }
+    },
+    "Download in Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download in Finder"
+          }
+        }
+      }
+    },
     "Download limit": {
       "localizations": {
         "en": {
@@ -1853,12 +2103,52 @@
         }
       }
     },
+    "Download needed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download needed"
+          }
+        }
+      }
+    },
+    "Downloading…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading…"
+          }
+        }
+      }
+    },
     "Downloads": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Downloads"
+          }
+        }
+      }
+    },
+    "Downsampled for safe export": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downsampled for safe export"
+          }
+        }
+      }
+    },
+    "Drag Notchi into Applications in the disk image. Quit this copy, eject the image, then open Notchi from Applications. Grant Accessibility to that installed copy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag Notchi into Applications in the disk image. Quit this copy, eject the image, then open Notchi from Applications. Grant Accessibility to that installed copy."
           }
         }
       }
@@ -1910,6 +2200,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drop it. Keep it handy."
+          }
+        }
+      }
+    },
+    "Drop unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop unavailable"
           }
         }
       }
@@ -1986,6 +2286,36 @@
         }
       }
     },
+    "Enable in Actions settings": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable in Actions settings"
+          }
+        }
+      }
+    },
+    "Encoding": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encoding"
+          }
+        }
+      }
+    },
+    "Estimate unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate unavailable"
+          }
+        }
+      }
+    },
     "Expired": {
       "localizations": {
         "en": {
@@ -2026,12 +2356,12 @@
         }
       }
     },
-    "FFmpeg · LAME · libvpx · Opus · Poppins": {
+    "FFmpeg · LAME · libvpx · Opus · Poppins · Sparkle · Sentry": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "FFmpeg · LAME · libvpx · Opus · Poppins"
+            "value": "FFmpeg · LAME · libvpx · Opus · Poppins · Sparkle · Sentry"
           }
         }
       }
@@ -2063,6 +2393,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "File"
+          }
+        }
+      }
+    },
+    "File URL unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File URL unavailable"
+          }
+        }
+      }
+    },
+    "File access denied": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File access denied"
+          }
+        }
+      }
+    },
+    "File access denied. Choose the file or folder again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File access denied. Choose the file or folder again."
           }
         }
       }
@@ -2185,6 +2545,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish or cancel the existing WhatsApp dialog or attachment draft, then retry."
+          }
+        }
+      }
+    },
+    "Finish the current action first.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish the current action first."
           }
         }
       }
@@ -2385,6 +2755,16 @@
         }
       }
     },
+    "Heavy file": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy file"
+          }
+        }
+      }
+    },
     "Help": {
       "localizations": {
         "en": {
@@ -2487,12 +2867,62 @@
         }
       }
     },
+    "Image pixels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image pixels"
+          }
+        }
+      }
+    },
+    "Image too large": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image too large"
+          }
+        }
+      }
+    },
+    "Image unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image unreadable"
+          }
+        }
+      }
+    },
+    "Images": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images"
+          }
+        }
+      }
+    },
     "Import from iPhone": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Import from iPhone"
+          }
+        }
+      }
+    },
+    "Include redacted log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include redacted log"
           }
         }
       }
@@ -2529,6 +2959,26 @@
         }
       }
     },
+    "Install before setup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install before setup"
+          }
+        }
+      }
+    },
+    "Interactive PDF needs Preview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interactive PDF needs Preview"
+          }
+        }
+      }
+    },
     "JPG": {
       "extractionState": "manual",
       "localizations": {
@@ -2540,12 +2990,12 @@
         }
       }
     },
-    "JPG; transparency becomes white.": {
+    "Job timed out": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "JPG; transparency becomes white."
+            "value": "Job timed out"
           }
         }
       }
@@ -2621,6 +3071,16 @@
         }
       }
     },
+    "Keeps text. Original stays safe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps text. Original stays safe."
+          }
+        }
+      }
+    },
     "Key %u": {
       "localizations": {
         "en": {
@@ -2648,6 +3108,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "LINKS"
+          }
+        }
+      }
+    },
+    "Large files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large files"
+          }
+        }
+      }
+    },
+    "Large files are off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large files are off"
+          }
+        }
+      }
+    },
+    "Large images downsample before export": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large images downsample before export"
           }
         }
       }
@@ -2699,6 +3189,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Licenses"
+          }
+        }
+      }
+    },
+    "Limit %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit %@"
           }
         }
       }
@@ -2914,12 +3414,52 @@
         }
       }
     },
+    "Maximum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum"
+          }
+        }
+      }
+    },
+    "Media output incomplete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media output incomplete"
+          }
+        }
+      }
+    },
+    "Media output unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media output unreadable"
+          }
+        }
+      }
+    },
     "Meet your new shelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Meet your new shelf"
+          }
+        }
+      }
+    },
+    "Memory budget reached": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory budget reached"
           }
         }
       }
@@ -2974,6 +3514,16 @@
         }
       }
     },
+    "Need %@ free": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Need %@ free"
+          }
+        }
+      }
+    },
     "Needs more light": {
       "extractionState": "manual",
       "localizations": {
@@ -3011,6 +3561,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No QR code or barcode found. Try a closer, sharper image."
+          }
+        }
+      }
+    },
+    "No audio track": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No audio track"
           }
         }
       }
@@ -3066,6 +3626,26 @@
         }
       }
     },
+    "No safe compression found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No safe compression found"
+          }
+        }
+      }
+    },
+    "No safe reduction": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No safe reduction"
+          }
+        }
+      }
+    },
     "No shortcut": {
       "localizations": {
         "en": {
@@ -3087,6 +3667,26 @@
         }
       }
     },
+    "Not enough disk space": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough disk space"
+          }
+        }
+      }
+    },
+    "Not enough disk space. Free some space and retry.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough disk space. Free some space and retry."
+          }
+        }
+      }
+    },
     "Notchi": {
       "extractionState": "manual",
       "localizations": {
@@ -3094,6 +3694,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notchi"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
@@ -3120,6 +3730,16 @@
         }
       }
     },
+    "Office file unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Office file unreadable"
+          }
+        }
+      }
+    },
     "On": {
       "extractionState": "manual",
       "localizations": {
@@ -3141,16 +3761,6 @@
         }
       }
     },
-    "One PDF page couldn’t be read.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One PDF page couldn’t be read."
-          }
-        }
-      }
-    },
     "One file is no longer available. You can drop it again.": {
       "localizations": {
         "en": {
@@ -3161,12 +3771,32 @@
         }
       }
     },
+    "Only session event codes. No files or paths.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only session event codes. No files or paths."
+          }
+        }
+      }
+    },
     "Open Accessibility settings": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open Accessibility settings"
+          }
+        }
+      }
+    },
+    "Open Applications": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Applications"
           }
         }
       }
@@ -3321,6 +3951,16 @@
         }
       }
     },
+    "Optional. No file names, paths or contents.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. No file names, paths or contents."
+          }
+        }
+      }
+    },
     "Originals": {
       "localizations": {
         "en": {
@@ -3331,12 +3971,102 @@
         }
       }
     },
+    "Over WhatsApp limit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over WhatsApp limit"
+          }
+        }
+      }
+    },
+    "Over email limit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over email limit"
+          }
+        }
+      }
+    },
+    "PDF filter unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF filter unavailable"
+          }
+        }
+      }
+    },
+    "PDF has no pages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF has no pages"
+          }
+        }
+      }
+    },
+    "PDF needs a password": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF needs a password"
+          }
+        }
+      }
+    },
+    "PDF output unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF output unavailable"
+          }
+        }
+      }
+    },
+    "PDF pages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF pages"
+          }
+        }
+      }
+    },
     "PDF ready!": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "PDF ready!"
+          }
+        }
+      }
+    },
+    "PDF unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF unreadable"
+          }
+        }
+      }
+    },
+    "PDF validation failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF validation failed"
           }
         }
       }
@@ -3388,6 +4118,36 @@
           "stringUnit": {
             "state": "new",
             "value": "Page %1$lld\n%2$@"
+          }
+        }
+      }
+    },
+    "Page %lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %lld/%lld"
+          }
+        }
+      }
+    },
+    "Page unreadable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page unreadable"
+          }
+        }
+      }
+    },
+    "Pages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages"
           }
         }
       }
@@ -3564,6 +4324,16 @@
         }
       }
     },
+    "Preview report": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview report"
+          }
+        }
+      }
+    },
     "Preview unavailable; thumbnail shown": {
       "localizations": {
         "en": {
@@ -3640,16 +4410,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quit %@"
-          }
-        }
-      }
-    },
-    "Raster PDF; text and forms flatten.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raster PDF; text and forms flatten."
           }
         }
       }
@@ -3867,6 +4627,16 @@
         }
       }
     },
+    "Requires macOS 14 or later": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires macOS 14 or later"
+          }
+        }
+      }
+    },
     "Reset folder": {
       "extractionState": "manual",
       "localizations": {
@@ -3914,6 +4684,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reveal in Finder"
+          }
+        }
+      }
+    },
+    "Review on GitHub before posting publicly.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review on GitHub before posting publicly."
           }
         }
       }
@@ -4082,6 +4862,16 @@
         }
       }
     },
+    "Scan supports %lld pages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan supports %lld pages"
+          }
+        }
+      }
+    },
     "Scan with %@": {
       "localizations": {
         "en": {
@@ -4108,6 +4898,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scanning"
+          }
+        }
+      }
+    },
+    "Scans made searchable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scans made searchable"
           }
         }
       }
@@ -4179,6 +4979,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Send %@"
+          }
+        }
+      }
+    },
+    "Send feedback": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send feedback"
           }
         }
       }
@@ -4284,6 +5094,16 @@
         }
       }
     },
+    "Shelf not saved. Originals are safe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf not saved. Originals are safe."
+          }
+        }
+      }
+    },
     "Shortcuts": {
       "extractionState": "manual",
       "localizations": {
@@ -4351,6 +5171,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show licenses"
+          }
+        }
+      }
+    },
+    "Show limits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show limits"
+          }
+        }
+      }
+    },
+    "Shrink to fit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrink to fit"
           }
         }
       }
@@ -4436,6 +5276,16 @@
         }
       }
     },
+    "Smaller results only. Original stays safe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smaller results only. Original stays safe."
+          }
+        }
+      }
+    },
     "Smallest": {
       "extractionState": "manual",
       "localizations": {
@@ -4443,6 +5293,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Smallest"
+          }
+        }
+      }
+    },
+    "Smooth": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smooth"
           }
         }
       }
@@ -4478,6 +5338,16 @@
         }
       }
     },
+    "Start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
     "Static preview, Reduce Motion": {
       "localizations": {
         "en": {
@@ -4504,6 +5374,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stopped. Your existing pages are safe."
+          }
+        }
+      }
+    },
+    "Streamed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streamed"
+          }
+        }
+      }
+    },
+    "Structure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure"
+          }
+        }
+      }
+    },
+    "Taking too long. Cancel?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taking too long. Cancel?"
           }
         }
       }
@@ -4548,6 +5448,16 @@
         }
       }
     },
+    "Target size not reached": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target size not reached"
+          }
+        }
+      }
+    },
     "Testing guide": {
       "localizations": {
         "en": {
@@ -4564,6 +5474,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Text copied!"
+          }
+        }
+      }
+    },
+    "Text output limit reached": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text output limit reached"
           }
         }
       }
@@ -4648,16 +5568,6 @@
         }
       }
     },
-    "That file is usable now, but macOS couldn’t save its access for next launch.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "That file is usable now, but macOS couldn’t save its access for next launch."
-          }
-        }
-      }
-    },
     "That file type isn’t allowed.": {
       "localizations": {
         "en": {
@@ -4684,16 +5594,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "That image couldn’t be encoded. Try PNG or JPG instead."
-          }
-        }
-      }
-    },
-    "That page is too large to render.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "That page is too large to render."
           }
         }
       }
@@ -4808,16 +5708,6 @@
         }
       }
     },
-    "This PDF is locked or couldn’t be opened. Unlock it and try again.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This PDF is locked or couldn’t be opened. Unlock it and try again."
-          }
-        }
-      }
-    },
     "This attachment exceeds this app’s document size limit. Compress it, split it, or send it using another service.": {
       "localizations": {
         "en": {
@@ -4874,6 +5764,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This file has no video to mute."
+          }
+        }
+      }
+    },
+    "This file is already running": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is already running"
           }
         }
       }
@@ -4990,6 +5890,16 @@
         }
       }
     },
+    "Too large for this action": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too large for this action"
+          }
+        }
+      }
+    },
     "Too many requests. Try shortly.": {
       "localizations": {
         "en": {
@@ -5020,6 +5930,16 @@
         }
       }
     },
+    "Trim to fit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trim to fit"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -5027,6 +5947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try again"
+          }
+        }
+      }
+    },
+    "Type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
           }
         }
       }
@@ -5051,6 +5981,26 @@
         }
       }
     },
+    "Unsafe archive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsafe archive"
+          }
+        }
+      }
+    },
+    "Update macOS to give Notchi a home.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update macOS to give Notchi a home."
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "en": {
@@ -5061,12 +6011,22 @@
         }
       }
     },
-    "Updates coming soon": {
+    "Updates aren’t configured in this build.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Updates coming soon"
+            "value": "Updates aren’t configured in this build."
+          }
+        }
+      }
+    },
+    "Updates unavailable. Try again later.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates unavailable. Try again later."
           }
         }
       }
@@ -5172,6 +6132,16 @@
         }
       }
     },
+    "Video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
     "Video and audio too": {
       "localizations": {
         "en": {
@@ -5208,6 +6178,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "WAV"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
           }
         }
       }
@@ -5300,6 +6280,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "WhatsApp’s controls weren’t available. Cancel any open WhatsApp draft and retry, or use Show files."
+          }
+        }
+      }
+    },
+    "Worker stopped safely": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worker stopped safely"
+          }
+        }
+      }
+    },
+    "Worker unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worker unavailable"
           }
         }
       }
@@ -5485,12 +6485,12 @@
         }
       }
     },
-    "compress audio": {
+    "compress": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "compress audio"
+            "value": "compress"
           }
         }
       }
@@ -5521,16 +6521,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "done."
-          }
-        }
-      }
-    },
-    "encoding…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "encoding…"
           }
         }
       }
@@ -5591,6 +6581,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "giving those pages a fresh look…"
+          }
+        }
+      }
+    },
+    "iCloud download pending. Use Download Now in Finder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud download pending. Use Download Now in Finder."
           }
         }
       }
@@ -5665,16 +6665,6 @@
         }
       }
     },
-    "making it %@…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "making it %@…"
-          }
-        }
-      }
-    },
     "merge PDFs": {
       "localizations": {
         "en": {
@@ -5711,16 +6701,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "new file, larger size"
-          }
-        }
-      }
-    },
-    "new size: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "new size: %@"
           }
         }
       }
@@ -5915,16 +6895,6 @@
         }
       }
     },
-    "zipping…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "zipping…"
-          }
-        }
-      }
-    },
     "~%lldm left": {
       "localizations": {
         "en": {
@@ -5941,6 +6911,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "~%llds left"
+          }
+        }
+      }
+    },
+    "−%lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%lld%%"
           }
         }
       }

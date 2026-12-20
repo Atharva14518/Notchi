@@ -50,6 +50,7 @@ struct SettingsSnapshot: Codable, Equatable {
     var hoverSensitivity: HoverSensitivity = .balanced
     var panelSize: PanelSize = .standard
     var displayID: UInt32? = nil // nil follows cursor; 0 means primary
+    var largeFiles = true
     var keepShelf = true
     var autoClearDays = 0 // zero disables expiration
     var saveLocationBookmark: Data? = nil
@@ -61,7 +62,7 @@ struct SettingsSnapshot: Codable, Equatable {
     init() {}
     enum CodingKeys: String, CodingKey {
         case onboardingComplete, hoverEnabled, suggestRecentActions, hoverSensitivity, panelSize, displayID, keepShelf, autoClearDays
-        case saveLocationBookmark, compression, outputFormat, originals, shortcut
+        case saveLocationBookmark, compression, outputFormat, originals, shortcut, largeFiles
     }
     init(from decoder: Decoder) throws {
         self.init()
@@ -76,6 +77,7 @@ struct SettingsSnapshot: Codable, Equatable {
         panelSize = read(PanelSize.self, .panelSize, fallback: panelSize)
         displayID = try? values.decodeIfPresent(UInt32.self, forKey: .displayID)
         keepShelf = read(Bool.self, .keepShelf, fallback: keepShelf)
+        largeFiles = read(Bool.self, .largeFiles, fallback: largeFiles)
         autoClearDays = min(3650, max(0, read(Int.self, .autoClearDays, fallback: autoClearDays)))
         saveLocationBookmark = try? values.decodeIfPresent(Data.self, forKey: .saveLocationBookmark)
         let savedCompression = read(String.self, .compression, fallback: compression)

@@ -1,8 +1,9 @@
 import SwiftUI
 
-@main
 struct NotchiApp: App {
-    init() { BrandMigration.migratePreferences(); Typography.registerFonts() }
+    init() {
+        BrandMigration.migratePreferences(); Typography.registerFonts()
+    }
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
